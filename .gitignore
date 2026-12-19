@@ -17,3 +17,6 @@ hertztune-ramtune-merge.patch
 .claude/
 .hertztune/
 
+
+# Сборка/дистрибутив (публикуем через GitHub Releases)
+dist/
