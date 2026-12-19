@@ -6,7 +6,7 @@
             <!-- Header -->
             <Grid Margin="2,4,0,16">
                 <StackPanel>
-                    <TextBlock Text="Настройки" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Конфигурация" Style="{StaticResource PageTitle}"/>
                     <TextBlock Text="Параметры мониторинга и автоматического управления памятью."
                                Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
@@ -226,6 +226,22 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- Updates -->
+                    <Border Style="{StaticResource Card}" Padding="22,19" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="ОБНОВЛЕНИЯ" Style="{StaticResource SectionLabel}"/>
+                            <TextBlock Text="Автообновление через GitHub Releases" FontSize="17" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="{Binding UpdateStatusText}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" LineHeight="19" Margin="0,8,0,0"/>
+                            <Grid Margin="0,12,0,0">
+                                <TextBlock Text="{Binding CurrentVersionText}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource SmallPrimaryButton}" Command="{Binding CheckUpdatesCommand}"
+                                        Content="{Binding UpdateButtonText}" HorizontalAlignment="Right" Padding="14,8"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
                     <!-- Honest info -->
                     <Border Style="{StaticResource Card}" Padding="22,19" Margin="0,16,0,0" Background="#0D1828" BorderBrush="#1F3350">
                         <StackPanel>
@@ -288,7 +304,7 @@
                             <Border Height="1" Background="#182740" Margin="0,13,0,11"/>
                             <Grid>
                                 <TextBlock Text="Версия" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
-                                <TextBlock Text="FrameRAM 1.1.0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                <TextBlock Text="FrameRAM 1.2.0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid Margin="0,6,0,0">
                                 <TextBlock Text="Платформа" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>

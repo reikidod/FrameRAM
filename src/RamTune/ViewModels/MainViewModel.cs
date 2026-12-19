@@ -54,6 +54,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _excludedProcessesText = string.Empty;
     private string _processSearchText = string.Empty;
 
+    private readonly UpdateService _updateService = new();
+    private bool _isCheckingUpdate;
+    private string _updateStatusText = "Обновления ещё не проверялись.";
+
     private long _sessionFreedBytes;
     private int _sessionTrimmedProcesses;
     private string _lastActionText = "Последнее действие: пока не выполнялось";
@@ -116,10 +120,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
         ScanGamesCommand = new AsyncRelayCommand(() => ScanGamesAsync(manual: true), () => !_isScanningGames && !_disposed);
         SetGamesFilterCommand = new RelayCommand(p => SetGamesFilter(p as string));
+        CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync, () => !_isCheckingUpdate && !_disposed);
 
         OptimizeNowCommand.ErrorOccurred += HandleCommandError;
         BoostNowCommand.ErrorOccurred += HandleCommandError;
         ScanGamesCommand.ErrorOccurred += HandleCommandError;
+        CheckUpdatesCommand.ErrorOccurred += HandleCommandError;
 
         AddLog(new LogEntry { Kind = LogKind.Success, Message = "FrameRAM запущен. Автопилот следит за памятью." });
     }
@@ -140,6 +146,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public RelayCommand AddGameCommand { get; }
     public RelayCommand RemoveGameCommand { get; }
     public RelayCommand OpenDataFolderCommand { get; }
+    public AsyncRelayCommand CheckUpdatesCommand { get; }
     public AsyncRelayCommand ScanGamesCommand { get; }
     public RelayCommand SetGamesFilterCommand { get; }
 
@@ -435,6 +442,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string PurgeStandbySummaryText => PurgeStandbyEnabled ? "Включена" : "Выключена";
     public string GameBoostThresholdText => $"не менее {ByteFormatter.FormatGb(Math.Max(ThresholdGb, 1.5))}";
 
+
+    public bool IsCheckingUpdate
+    {
+        get => _isCheckingUpdate;
+        private set { if (SetProperty(ref _isCheckingUpdate, value)) { OnPropertyChanged(nameof(UpdateButtonText)); System.Windows.Input.CommandManager.InvalidateRequerySuggested(); } }
+    }
+
+    public string UpdateStatusText
+    {
+        get => _updateStatusText;
+        private set => SetProperty(ref _updateStatusText, value);
+    }
+
+    public string UpdateButtonText => IsCheckingUpdate ? "Проверка..." : "Проверить обновления";
+    public string CurrentVersionText => "v" + _updateService.CurrentVersion;
     private void RaiseSettingsDependents()
     {
         OnPropertyChanged(nameof(ThresholdText));
@@ -774,6 +796,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         await PollAsync();
         // Автоскан установленных игр в фоне: не блокирует окно и не мешает автопилоту.
         _ = ScanGamesAsync(manual: false);
+        _ = AutoCheckUpdatesAsync(silent: true);
     }
 
     /// <summary>Диагностический режим: обновляет экран данными без запуска автопилота и разгрузки.</summary>
@@ -1018,6 +1041,55 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Игра «{game.Name}» удалена из списка" });
         RaiseToast($"Игра «{game.Name}» удалена из списка", true);
         _ = ForceRefreshAsync();
+    }
+
+    private async Task CheckUpdatesAsync()
+    {
+        await AutoCheckUpdatesAsync(silent: false);
+    }
+
+    private async Task AutoCheckUpdatesAsync(bool silent)
+    {
+        if (_disposed || IsCheckingUpdate) return;
+        IsCheckingUpdate = true;
+        try
+        {
+            UpdateStatusText = "Проверка обновлений...";
+            var result = await _updateService.CheckAsync(_cts.Token).ConfigureAwait(false);
+            UpdateStatusText = result.Message;
+
+            if (!result.UpdateAvailable || string.IsNullOrWhiteSpace(result.DownloadUrl))
+            {
+                if (!silent)
+                    AddLog(new LogEntry { Kind = LogKind.Info, Message = result.Message });
+                return;
+            }
+
+            AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Найдено обновление {result.LatestVersion}. Загрузка..." });
+            UpdateStatusText = $"Загрузка обновления {result.LatestVersion}...";
+            var apply = await _updateService.DownloadAndApplyAsync(result.DownloadUrl!, _cts.Token).ConfigureAwait(false);
+            UpdateStatusText = apply.Message;
+            AddLog(new LogEntry { Kind = apply.Ok ? LogKind.Success : LogKind.Warning, Message = apply.Message });
+
+            if (apply.Ok)
+            {
+                await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    System.Windows.Application.Current.Shutdown();
+                });
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            UpdateStatusText = "Ошибка обновления: " + ex.Message;
+            if (!silent)
+                AddLog(new LogEntry { Kind = LogKind.Warning, Message = UpdateStatusText });
+        }
+        finally
+        {
+            IsCheckingUpdate = false;
+        }
     }
 
     private void OpenDataFolder()

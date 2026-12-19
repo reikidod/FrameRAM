@@ -6,8 +6,8 @@
             <!-- Header -->
             <Grid Margin="2,4,0,14">
                 <StackPanel>
-                    <TextBlock Text="Игровой буст" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="Находит установленные игры и освобождает память при запуске."
+                    <TextBlock Text="Игровой режим" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Автоскан установленных игр и свобождение памяти перед запуском."
                                Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
