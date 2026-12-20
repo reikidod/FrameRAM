@@ -47,7 +47,7 @@ public sealed class TrayIconService : IDisposable
 
         if (e.Button == MouseButtons.Right)
         {
-            var cursor = Cursor.Position;
+            var cursor = System.Windows.Forms.Cursor.Position;
             _window.Dispatcher.BeginInvoke(new Action(() => ShowPopup(cursor)));
         }
     }
