@@ -126,6 +126,9 @@ public sealed class UpdateService
 
     public async Task<(bool Ok, string Message)> DownloadAndApplyAsync(UpdateCheckResult update, CancellationToken ct = default)
     {
+        string? downloadPath = null;
+        string? helperPath = null;
+        bool hostStarted = false;
         try
         {
             if (!update.UpdateAvailable ||
@@ -148,8 +151,8 @@ public sealed class UpdateService
                 ?? throw new InvalidOperationException("Не удалось определить папку приложения.");
 
             // Загружаем рядом с приложением, чтобы затем выполнить атомарную замену на том же томе.
-            var downloadPath = Path.Combine(appDirectory, $".FrameRAM-{Guid.NewGuid():N}.update");
-            var helperPath = Path.Combine(Path.GetTempPath(), $"FrameRAM-UpdateHost-{Guid.NewGuid():N}.exe");
+            downloadPath = Path.Combine(appDirectory, $".FrameRAM-{Guid.NewGuid():N}.update");
+            helperPath = Path.Combine(Path.GetTempPath(), $"FrameRAM-UpdateHost-{Guid.NewGuid():N}.exe");
 
             using (var response = await Http.GetAsync(update.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct)
                        .ConfigureAwait(false))
@@ -204,6 +207,7 @@ public sealed class UpdateService
             if (Process.Start(startInfo) is null)
                 throw new InvalidOperationException("Не удалось запустить скрытый установщик обновления.");
 
+            hostStarted = true;
             return (true, $"FrameRAM {update.LatestVersion} загружен. Приложение перезапустится автоматически.");
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -213,6 +217,14 @@ public sealed class UpdateService
         catch (Exception ex)
         {
             return (false, "Не удалось подготовить обновление: " + ex.Message);
+        }
+        finally
+        {
+            if (!hostStarted)
+            {
+                try { if (downloadPath is not null && File.Exists(downloadPath)) File.Delete(downloadPath); } catch { }
+                try { if (helperPath is not null && File.Exists(helperPath)) File.Delete(helperPath); } catch { }
+            }
         }
     }
 

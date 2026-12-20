@@ -405,7 +405,7 @@ public partial class App : Application
         }
         e.Handled = true;
     }
-}
+
 
     private async Task RunUpdateHostAsync(string[] args)
     {
@@ -540,3 +540,4 @@ public partial class App : Application
             return;
         }
     }
+}
