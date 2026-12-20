@@ -98,7 +98,7 @@ public sealed class ExtremeModeService
         int protectedGameProcessId = 0,
         CancellationToken cancellationToken = default)
     {
-        await _gate.WaitAsync(cancellationToken);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             if (_session?.Active == true)
@@ -122,7 +122,7 @@ public sealed class ExtremeModeService
 
             var closeResult = await Task.Run(
                 () => CloseUserApplications(_session!, keep, protectedGameProcessId, cancellationToken),
-                cancellationToken);
+                cancellationToken).ConfigureAwait(false);
 
             return new ExtremeModeActivationResult(closeResult.Closed, closeResult.Skipped, explorerClosed);
         }
@@ -134,14 +134,14 @@ public sealed class ExtremeModeService
 
     public async Task<ExtremeModeRestoreResult> RestoreAsync(CancellationToken cancellationToken = default)
     {
-        await _gate.WaitAsync(cancellationToken);
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             var session = _session;
             if (session is null)
                 return new ExtremeModeRestoreResult(0, 0, 0, 0);
 
-            return await Task.Run(() => RestoreSession(session, cancellationToken), cancellationToken);
+            return await Task.Run(() => RestoreSession(session, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
         finally
         {
