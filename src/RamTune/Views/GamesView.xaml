@@ -1,42 +1,22 @@
 <UserControl x:Class="RamTune.Views.GamesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,24">
         <StackPanel>
             <!-- Header -->
             <Grid Margin="2,4,0,14">
-                <StackPanel>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,14,0" VerticalAlignment="Center">
                     <TextBlock Text="Подготовка к играм" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="Автоскан установленных игр и свобождение памяти перед запуском."
-                               Style="{StaticResource PageSubtitle}"/>
+                    <TextBlock Text="Автоскан установленных игр и освобождение памяти перед запуском." Style="{StaticResource PageSubtitle}" TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ScanGamesCommand}" Margin="0,0,8,0"
-                            ToolTip="Найти установленные игры на этом компьютере">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconRefresh}" Width="14" Height="14" Stretch="Uniform" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding ScanGamesButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding AddGameCommand}" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPlus}" Width="15" Height="15" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                            <TextBlock Text="Добавить игру" Margin="6,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ToggleExtremeModeCommand}" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconSpeed}" Width="15" Height="15" Stretch="Uniform" Fill="#F6B95F" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding ExtremeModeButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding BoostNowCommand}">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconBolt}" Width="15" Height="15" Stretch="Uniform" Fill="#071810" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding BoostButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="460">
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ScanGamesCommand}" Margin="0,0,8,8" ToolTip="Найти установленные игры на этом компьютере"><StackPanel Orientation="Horizontal"><Path Data="{StaticResource IconRefresh}" Width="14" Height="14" Stretch="Uniform" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding ScanGamesButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding AddGameCommand}" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><Path Data="{StaticResource IconPlus}" Width="15" Height="15" Stretch="Uniform" Fill="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/><TextBlock Text="Добавить игру" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding BoostNowCommand}" Margin="0,0,8,8"><StackPanel Orientation="Horizontal"><Path Data="{StaticResource IconBolt}" Width="15" Height="15" Stretch="Uniform" Fill="{StaticResource MintBrush}" VerticalAlignment="Center"/><TextBlock Text="{Binding BoostButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ToggleExtremeModeCommand}" Margin="0,0,8,8" BorderBrush="#765C4930" Background="#182018"><StackPanel Orientation="Horizontal"><Path Data="{StaticResource IconSpeed}" Width="15" Height="15" Stretch="Uniform" Fill="#F6B95F" VerticalAlignment="Center"/><TextBlock Text="{Binding ExtremeModeButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding OptimizeNowCommand}" Margin="0,0,0,8"><StackPanel Orientation="Horizontal"><Path Data="{StaticResource IconRefresh}" Width="15" Height="15" Stretch="Uniform" Fill="#071810" VerticalAlignment="Center"/><TextBlock Text="{Binding OptimizeButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/></StackPanel></Button>
+                </WrapPanel>
             </Grid>
 
             <!-- Hero status -->

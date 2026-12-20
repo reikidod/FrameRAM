@@ -76,10 +76,10 @@
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="70"/>
-                            <ColumnDefinition Width="160"/>
-                            <ColumnDefinition Width="128"/>
-                            <ColumnDefinition Width="134"/>
+                            <ColumnDefinition Width="62"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="116"/>
+                            <ColumnDefinition Width="124"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="ПРИЛОЖЕНИЕ" Style="{StaticResource SectionLabel}"/>
                         <TextBlock Grid.Column="1" Text="ID" Style="{StaticResource SectionLabel}"/>
@@ -100,10 +100,10 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="70"/>
-                                    <ColumnDefinition Width="160"/>
-                                    <ColumnDefinition Width="128"/>
-                                    <ColumnDefinition Width="134"/>
+                                    <ColumnDefinition Width="62"/>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="116"/>
+                                    <ColumnDefinition Width="124"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Icon + name + path -->
@@ -119,12 +119,11 @@
                                         </Border>
                                         <Image Source="{Binding Icon}" Width="26" Height="26" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     </Grid>
-                                    <StackPanel Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding PathDisplay}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
-                                                   TextTrimming="CharacterEllipsis" Margin="0,2,0,0" ToolTip="{Binding PathDisplay}"/>
-                                    </StackPanel>
+                                    <Grid Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center" MinWidth="0">
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                                        <TextBlock Grid.Row="1" Text="{Binding PathDisplay}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" ToolTip="{Binding PathDisplay}"/>
+                                    </Grid>
                                 </Grid>
 
                                 <TextBlock Grid.Column="1" Text="{Binding Pid}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
@@ -133,7 +132,7 @@
                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,18,0">
                                     <TextBlock Text="{Binding MemoryText}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     <ProgressBar Style="{StaticResource ThinProgress}" Minimum="0" Maximum="100" Value="{Binding SharePercent, Mode=OneWay}"
-                                                 Foreground="{StaticResource AccentGradientHorizontal}" Width="112" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                                                 Foreground="{StaticResource AccentGradientHorizontal}" Width="96" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                                 </StackPanel>
 
                                 <!-- Category -->

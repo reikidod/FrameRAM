@@ -179,10 +179,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string CurrentPageTitle => CurrentPage switch
     {
-        AppPage.Overview => "Обзор памяти",
+        AppPage.Overview => "Главная",
         AppPage.Games => "Игры",
-        AppPage.Processes => "Процессы",
-        _ => "Настройки"
+        AppPage.Processes => "Приложения",
+        AppPage.Settings => "Настройки",
+        _ => "Главная"
     };
 
     public void Navigate(AppPage page)
