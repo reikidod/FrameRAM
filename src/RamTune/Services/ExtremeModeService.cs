@@ -32,8 +32,9 @@ public sealed class ExtremeModeService
         "explorer", "frameram",
         // Anti-cheat and game-protection components are never candidates for shutdown.
         "vgc", "vgtray", "vgk", "easyanticheat", "easyanticheat_eos",
-        "beservice", "faceit", "faceitclient", "faceitservice",
-        "ace-base", "ace-tray", "mhyprot2"
+        "beservice", "bedaisy", "faceit", "faceitclient", "faceitservice",
+        "ace-base", "ace-tray", "mhyprot2", "xigncode", "xhunter1",
+        "nprotect", "gameguard", "pnkbstrA", "pnkbstrB", "easyanticheat_launcher"
     };
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -164,8 +165,6 @@ public sealed class ExtremeModeService
             using (process)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (inspected++ >= MaximumWindowsToClose) break;
-
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
@@ -181,6 +180,7 @@ public sealed class ExtremeModeService
                     if (imagePath is null || IsWindowsSystemPath(imagePath))
                         continue;
 
+                    if (inspected++ >= MaximumWindowsToClose) break;
                     int pid = process.Id;
                     DateTime startedUtc;
                     try { startedUtc = process.StartTime.ToUniversalTime(); }
@@ -524,6 +524,8 @@ public sealed class ExtremeModeService
 
     private sealed class ExtremeModeSession
     {
+        public ExtremeModeSession() { }
+
         public bool Active { get; set; } = true;
         public DateTime StartedAtUtc { get; set; }
         public List<string> KeepProcessNames { get; set; } = new();
@@ -533,6 +535,8 @@ public sealed class ExtremeModeService
 
     private sealed class ClosedAppRecord
     {
+        public ClosedAppRecord() { }
+
         public string ProcessName { get; set; } = string.Empty;
         public string ExecutablePath { get; set; } = string.Empty;
         public int OriginalProcessId { get; set; }

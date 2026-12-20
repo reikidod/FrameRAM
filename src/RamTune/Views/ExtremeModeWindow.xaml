@@ -94,6 +94,8 @@
                           Foreground="#D8E0EA" FontSize="12" Content="Закрыть открытые окна Проводника на время игры"/>
                 <TextBlock Text="Панель задач и оболочка Windows останутся доступны. Открытые папки будут снова открыты при восстановлении."
                            FontSize="10.5" Foreground="#8794A7" TextWrapping="Wrap" Margin="22,4,0,0"/>
+                <TextBlock Text="При возврате FrameRAM запускает exe-файлы заново. Документы и специальные аргументы запуска не восстанавливаются — такие приложения лучше оставить включёнными."
+                           FontSize="10.5" Foreground="#8794A7" TextWrapping="Wrap" Margin="22,5,0,0"/>
             </StackPanel>
 
             <Grid Grid.Row="5" Margin="0,18,0,0">

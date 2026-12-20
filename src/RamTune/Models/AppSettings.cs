@@ -32,7 +32,7 @@ public sealed class AppSettings
         "Discord.exe", "Steam.exe", "SteamWebHelper.exe", "RiotClientServices.exe",
         "vgtray.exe", "EasyAntiCheat_EOS.exe", "BEService.exe", "FACEIT.exe", "FACEITClient.exe"
     };
-    public bool ExtremeModeCloseExplorerWindows { get; set; }
+    public bool ExtremeModeCloseExplorerWindows { get; set; } = true;
 
     public void Normalize()
     {

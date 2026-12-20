@@ -48,11 +48,23 @@ public partial class ExtremeModeWindow : Window, INotifyPropertyChanged
             if (_additionalKeepProcessesText == value) return;
             _additionalKeepProcessesText = value;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AdditionalKeepProcessesText)));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(KeptCountText)));
         }
     }
 
     public bool CloseExplorerWindows { get; set; }
-    public string KeptCountText => $"Оставить: {ProcessOptions.Count(x => x.IsKept)}";
+    public string KeptCountText
+    {
+        get
+        {
+            int manual = AdditionalKeepProcessesText.Split(new[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x.Trim())
+                .Where(x => x.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Count();
+            return $"Оставить: {ProcessOptions.Count(x => x.IsKept) + manual}";
+        }
+    }
 
     public IReadOnlyList<string> KeepProcessNames
     {

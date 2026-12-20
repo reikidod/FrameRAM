@@ -24,6 +24,12 @@
                             <TextBlock Text="Добавить игру" Margin="6,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ToggleExtremeModeCommand}" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSpeed}" Width="15" Height="15" Stretch="Uniform" Fill="#F6B95F" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding ExtremeModeButtonText}" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding BoostNowCommand}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconBolt}" Width="15" Height="15" Stretch="Uniform" Fill="#05101E" VerticalAlignment="Center"/>
