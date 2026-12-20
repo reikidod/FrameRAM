@@ -1065,19 +1065,26 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Найдено обновление {result.LatestVersion}. Загрузка..." });
-            UpdateStatusText = $"Загрузка обновления {result.LatestVersion}...";
-            var apply = await _updateService.DownloadAndApplyAsync(result.DownloadUrl!, _cts.Token).ConfigureAwait(false);
+            if (!silent)
+                AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Найдено обновление {result.LatestVersion}. Загрузка..." });
+            UpdateStatusText = silent ? "Обновление загружается в фоне..." : $"Загрузка обновления {result.LatestVersion}...";
+            var apply = await _updateService.DownloadAndApplyAsync(result, _cts.Token).ConfigureAwait(false);
             UpdateStatusText = apply.Message;
-            AddLog(new LogEntry { Kind = apply.Ok ? LogKind.Success : LogKind.Warning, Message = apply.Message });
 
-            if (apply.Ok)
+            if (!apply.Ok)
             {
-                await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                {
-                    System.Windows.Application.Current.Shutdown();
-                });
+                if (!silent)
+                    AddLog(new LogEntry { Kind = LogKind.Warning, Message = apply.Message });
+                return;
             }
+
+            if (!silent)
+                AddLog(new LogEntry { Kind = LogKind.Success, Message = apply.Message });
+
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                System.Windows.Application.Current.Shutdown();
+            });
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)

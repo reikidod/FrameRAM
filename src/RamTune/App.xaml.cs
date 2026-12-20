@@ -32,6 +32,16 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnDispatcherUnhandledException;
 
+        // Скрытый режим установщика: отдельная копия EXE ждёт завершения основного процесса.
+        if (e.Args.Length > 0 && e.Args[0].Equals("--apply-update", StringComparison.OrdinalIgnoreCase))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = RunUpdateHostAsync(e.Args);
+            return;
+        }
+
+        ScheduleUpdateHostCleanup(e.Args);
+
         // Диагностический режим: --render <папка> рисует все страницы в PNG, не показывая окно на экране
         // и не запуская автопилот/разгрузку процессов.
         string? renderDir = null;
@@ -396,3 +406,137 @@ public partial class App : Application
         e.Handled = true;
     }
 }
+
+    private async Task RunUpdateHostAsync(string[] args)
+    {
+        string? source = args.Length > 1 ? args[1] : null;
+        string? target = args.Length > 2 ? args[2] : null;
+        string? expectedHash = args.Length > 4 ? args[4] : null;
+        int parentPid = args.Length > 3 && int.TryParse(args[3], out var parsedPid) ? parsedPid : -1;
+        string helperPath = Environment.ProcessPath ?? string.Empty;
+        string? backup = null;
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(target) ||
+                string.IsNullOrWhiteSpace(expectedHash) || !System.Text.RegularExpressions.Regex.IsMatch(expectedHash, "^[0-9a-fA-F]{64}$") ||
+                !File.Exists(source) || !File.Exists(target))
+                return;
+
+            if (parentPid > 0 && parentPid != Environment.ProcessId)
+            {
+                try
+                {
+                    using var parent = System.Diagnostics.Process.GetProcessById(parentPid);
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+                    await parent.WaitForExitAsync(timeout.Token);
+                }
+                catch (ArgumentException)
+                {
+                    // Основной процесс уже завершился.
+                }
+                catch (OperationCanceledException)
+                {
+                    // Не заменяем файл, пока основной процесс ещё работает.
+                    return;
+                }
+            }
+
+            await using (var stream = File.OpenRead(source))
+            {
+                var actualHash = await System.Security.Cryptography.SHA256.HashDataAsync(stream);
+                var expectedBytes = Convert.FromHexString(expectedHash);
+                if (!System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(actualHash, expectedBytes))
+                    return;
+            }
+
+            var fullTarget = Path.GetFullPath(target);
+            backup = fullTarget + ".frameram-backup";
+            if (File.Exists(backup)) File.Delete(backup);
+            File.Replace(source, fullTarget, backup, ignoreMetadataErrors: true);
+
+            try
+            {
+                var start = new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = fullTarget,
+                    WorkingDirectory = Path.GetDirectoryName(fullTarget) ?? Environment.CurrentDirectory,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+                };
+                start.ArgumentList.Add("--cleanup-update-host");
+                start.ArgumentList.Add(helperPath);
+                start.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+
+                var restarted = System.Diagnostics.Process.Start(start);
+                if (restarted is null)
+                    throw new InvalidOperationException("Windows не запустила обновлённое приложение.");
+
+                await Task.Delay(750);
+                try { if (File.Exists(backup)) File.Delete(backup); } catch { }
+            }
+            catch
+            {
+                if (File.Exists(backup))
+                    File.Move(backup, fullTarget, overwrite: true);
+                throw;
+            }
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
+                Directory.CreateDirectory(logDir);
+                await File.AppendAllTextAsync(Path.Combine(logDir, "update.log"),
+                    $"[{DateTimeOffset.Now:O}] Update failed: {ex}\\r\\n");
+            }
+            catch { }
+
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(target) && File.Exists(target))
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = Path.GetFullPath(target),
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
+                    });
+            }
+            catch { }
+        }
+        finally
+        {
+            try { if (!string.IsNullOrWhiteSpace(source) && File.Exists(source)) File.Delete(source); } catch { }
+            Shutdown();
+        }
+    }
+
+    private static void ScheduleUpdateHostCleanup(string[] args)
+    {
+        for (int i = 0; i < args.Length - 2; i++)
+        {
+            if (!args[i].Equals("--cleanup-update-host", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            string hostPath = args[i + 1];
+            if (!int.TryParse(args[i + 2], out int hostPid))
+                return;
+
+            _ = Task.Run(async () =>
+            {
+                try
+                {
+                    using var host = System.Diagnostics.Process.GetProcessById(hostPid);
+                    await host.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+                }
+                catch { }
+
+                await Task.Delay(500);
+                try { if (File.Exists(hostPath)) File.Delete(hostPath); } catch { }
+            });
+            return;
+        }
+    }
