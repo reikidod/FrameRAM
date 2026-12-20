@@ -64,7 +64,6 @@ public sealed class ExtremeModeService
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
-                        (protectedGameProcessId > 0 && process.Id == protectedGameProcessId) ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
                         continue;
@@ -168,6 +167,7 @@ public sealed class ExtremeModeService
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
+                        (protectedGameProcessId > 0 && process.Id == protectedGameProcessId) ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
                         continue;
