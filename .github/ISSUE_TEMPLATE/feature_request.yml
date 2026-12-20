@@ -1,0 +1,22 @@
+name: Предложить улучшение
+description: Предложите функцию или улучшение FrameRAM
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему решит предложение?
+      description: Опишите ситуацию, в которой сейчас неудобно пользоваться программой.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Как должно работать решение?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Рассматривали другие варианты?
