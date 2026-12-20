@@ -149,16 +149,22 @@
                     <Border Style="{StaticResource Card}" Padding="22,19" Margin="0,16,0,0">
                         <StackPanel>
                             <Grid>
-                                <StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" MinWidth="0">
                                     <TextBlock Text="ИСКЛЮЧЕНИЯ" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock Text="Процессы, которые нельзя затрагивать" FontSize="17" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Border Style="{StaticResource Chip}" VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding ExclusionSummaryText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <Border Grid.Column="1" Style="{StaticResource Chip}" VerticalAlignment="Top"
+                                        HorizontalAlignment="Right" Margin="12,0,0,0" MaxWidth="132">
+                                    <TextBlock Text="{Binding ExclusionSummaryText}" FontSize="11.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                                 </Border>
                             </Grid>
-                            <TextBlock Text="Список имён процессов или исполняемых файлов через запятую. Примеры: obs64, Discord.exe, chrome. Системные процессы защищены всегда."
+                            <TextBlock Text="Список имён процессов или исполняемых файлов через запятую. Примеры: obs64, Discord.exe, chrome. Системные процессы защищены всегда. Изменения сохраняются автоматически."
                                        FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
                                        LineHeight="19" Margin="0,8,0,0"/>
                             <TextBox Style="{StaticResource ModernTextArea}" Text="{Binding ExcludedProcessesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"

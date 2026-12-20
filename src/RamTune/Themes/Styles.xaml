@@ -107,7 +107,7 @@
     <!-- ============ Cards ============ -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="BorderBrush" Value="#382E4058"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="18"/>
                 <Setter Property="Padding" Value="22"/>
@@ -123,7 +123,7 @@
     </Style>
     <Style x:Key="HeroCard" TargetType="Border" BasedOn="{StaticResource Card}">
         <Setter Property="Background" Value="{StaticResource HeroBackgroundBrush}"/>
-        <Setter Property="BorderBrush" Value="#223654"/>
+        <Setter Property="BorderBrush" Value="#452F4968"/>
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.22" Color="#000000"/>
@@ -132,7 +132,7 @@
     </Style>
     <Style x:Key="Inset" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource InsetBrush}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource InsetBorderBrush}"/>
+        <Setter Property="BorderBrush" Value="#382F435D"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="13,11"/>
@@ -142,12 +142,12 @@
         <Setter Property="Background" Value="#131F32"/>
         <Setter Property="CornerRadius" Value="9"/>
         <Setter Property="Padding" Value="10,5"/>
-        <Setter Property="BorderBrush" Value="#213452"/>
+        <Setter Property="BorderBrush" Value="#392E4564"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
     <Style x:Key="ChipSoft" TargetType="Border" BasedOn="{StaticResource Chip}">
         <Setter Property="Background" Value="#0F1A2B"/>
-        <Setter Property="BorderBrush" Value="#1A2B44"/>
+        <Setter Property="BorderBrush" Value="#302E4659"/>
         <Setter Property="CornerRadius" Value="9"/>
         <Setter Property="Padding" Value="8,4"/>
     </Style>
@@ -514,7 +514,7 @@
     <Style x:Key="ModernTextBox" TargetType="TextBox">
         <Setter Property="Background" Value="#0A1220"/>
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-        <Setter Property="BorderBrush" Value="#1E3049"/>
+        <Setter Property="BorderBrush" Value="#493D5876"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CaretBrush" Value="#F3F7FD"/>
         <Setter Property="SelectionBrush" Value="#345C9E"/>
@@ -538,7 +538,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#5E9CFF"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#9A5E9CFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
@@ -571,7 +571,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="#5E9CFF"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#9A5E9CFF"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>

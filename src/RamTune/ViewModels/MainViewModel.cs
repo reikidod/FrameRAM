@@ -428,8 +428,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         get
         {
             int count = _settings.ExcludedProcesses.Count;
-            if (count == 0) return "Исключений нет — изменения сохраняются автоматически";
-            return $"Исключений: {count} · сохраняется автоматически";
+            return count == 0 ? "Нет исключений" : $"Исключений: {count}";
         }
     }
 
