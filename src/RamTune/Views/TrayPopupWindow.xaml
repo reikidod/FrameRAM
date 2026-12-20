@@ -9,11 +9,11 @@
         PreviewKeyDown="Window_PreviewKeyDown">
     <Window.Resources>
         <Style x:Key="TrayActionButton" TargetType="Button">
-            <Setter Property="Height" Value="43"/>
+            <Setter Property="Height" Value="44"/>
             <Setter Property="Padding" Value="11,0"/>
             <Setter Property="Foreground" Value="#E8EEF7"/>
-            <Setter Property="Background" Value="#151F2D"/>
-            <Setter Property="BorderBrush" Value="#33445B"/>
+            <Setter Property="Background" Value="#192631"/>
+            <Setter Property="BorderBrush" Value="#2A3A46"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -30,11 +30,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Frame" Property="Background" Value="#202E40"/>
-                                <Setter TargetName="Frame" Property="BorderBrush" Value="#526B88"/>
+                                <Setter TargetName="Frame" Property="Background" Value="#22333D"/>
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="#41615E"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Frame" Property="Background" Value="#253A50"/>
+                                <Setter TargetName="Frame" Property="Background" Value="#1C3A31"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Frame" Property="Opacity" Value="0.45"/>
@@ -60,11 +60,11 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Border x:Name="Row" Background="#111B28" BorderBrush="#29394D"
+                        <Border x:Name="Row" Background="#121D26" BorderBrush="#2B3D47"
                                 BorderThickness="1" CornerRadius="11" Padding="12,10">
                             <DockPanel LastChildFill="True">
                                 <Border x:Name="Track" DockPanel.Dock="Right" Width="37" Height="21"
-                                        Background="#303B4B" CornerRadius="11" Margin="12,0,0,0">
+                                        Background="#31434D" CornerRadius="11" Margin="12,0,0,0">
                                     <Ellipse x:Name="Thumb" Width="15" Height="15" Fill="#B6C1CE"
                                              HorizontalAlignment="Left" Margin="3,0,0,0"/>
                                 </Border>
@@ -73,14 +73,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="#147B61"/>
+                                <Setter TargetName="Track" Property="Background" Value="#17996F"/>
                                 <Setter TargetName="Thumb" Property="Fill" Value="#FFFFFF"/>
                                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                                 <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Row" Property="BorderBrush" Value="#45617C"/>
-                                <Setter TargetName="Row" Property="Background" Value="#172334"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#4D8A73"/>
+                                <Setter TargetName="Row" Property="Background" Value="#1B2B34"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Row" Property="Opacity" Value="0.5"/>
@@ -93,7 +93,7 @@
     </Window.Resources>
 
     <Border x:Name="RootCard" Margin="10" CornerRadius="18"
-            Background="#F20F1723" BorderBrush="#66536A86" BorderThickness="1"
+            Background="#F20B1118" BorderBrush="#66527067" BorderThickness="1"
             Padding="14" SnapsToDevicePixels="True">
         <Border.Effect>
             <DropShadowEffect BlurRadius="28" ShadowDepth="5" Opacity="0.48" Color="#000000"/>
@@ -110,8 +110,8 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="30"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="31" Height="31" CornerRadius="10" Background="#1B302C"
-                        BorderBrush="#3B6658" BorderThickness="1">
+                <Border Width="31" Height="31" CornerRadius="10" Background="#17372E"
+                        BorderBrush="#3D715C" BorderThickness="1">
                     <Image Source="pack://application:,,,/Assets/app.png" Width="22" Height="22"
                            Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                 </Border>
@@ -128,8 +128,8 @@
             </Grid>
 
             <!-- Live system status -->
-            <Border CornerRadius="13" BorderBrush="#3E566A" BorderThickness="1"
-                    Background="#17232E" Padding="12" Margin="0,0,0,12">
+            <Border CornerRadius="13" BorderBrush="#3D5A50" BorderThickness="1"
+                    Background="#192631" Padding="12" Margin="0,0,0,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -143,10 +143,10 @@
                                        FontSize="11" FontWeight="SemiBold"/>
                         </StackPanel>
                         <TextBlock Text="{Binding GameStatusTitle}" FontSize="12.5"
-                                   Foreground="#E7EDF6" FontWeight="SemiBold" Margin="0,6,0,0"
+                                   Foreground="#F4F7FA" FontWeight="SemiBold" Margin="0,6,0,0"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="{Binding AutopilotStatusText}" FontSize="10.5"
-                                   Foreground="#8E9BAE" Margin="0,3,0,0"
+                                   Foreground="#91A3AC" Margin="0,3,0,0"
                                    TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                     <Border Grid.Column="1" CornerRadius="10" Padding="8,5"
@@ -159,7 +159,7 @@
 
             <!-- Main focus: Extreme Mode -->
             <Button Style="{StaticResource TrayActionButton}" Height="54"
-                    Background="#29271F" BorderBrush="#806A512F"
+                    Background="#29251D" BorderBrush="#806D5735"
                     Click="ExtremeMode_Click" Margin="0,0,0,10">
                 <Grid MinWidth="0">
                     <Grid.ColumnDefinitions>
@@ -174,13 +174,13 @@
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5,0,0,0">
                         <TextBlock Text="{Binding ExtremeModeButtonText}" FontSize="12.5"
-                                   Foreground="#FFF2D9" FontWeight="Bold"
+                                   Foreground="#FFF4E0" FontWeight="Bold"
                                    TextTrimming="CharacterEllipsis"/>
                         <TextBlock Text="Профиль приложений для игры" FontSize="10.5"
-                                   Foreground="#B8A98D" Margin="0,2,0,0"/>
+                                   Foreground="#C5AD82" Margin="0,2,0,0"/>
                     </StackPanel>
                     <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Width="15" Height="15"
-                          Fill="#D9B77F" Stretch="Uniform" VerticalAlignment="Center"/>
+                          Fill="#E4C38B" Stretch="Uniform" VerticalAlignment="Center"/>
                 </Grid>
             </Button>
 
