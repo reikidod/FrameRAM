@@ -112,7 +112,7 @@
                                        TextTrimming="CharacterEllipsis"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                 <Border Background="#12263D" CornerRadius="6" Padding="6,2">
-                                    <TextBlock Text="v1.2.2" FontSize="10" FontWeight="SemiBold" Foreground="#8FC0FF"/>
+                                    <TextBlock Text="v1.2.5" FontSize="10" FontWeight="SemiBold" Foreground="#8FC0FF"/>
                                 </Border>
                                 <TextBlock Text="права администратора" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
                                            Margin="8,0,0,0" VerticalAlignment="Center"/>

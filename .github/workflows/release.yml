@@ -44,10 +44,13 @@ jobs:
           }
           $tag = "v$version"
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
-          if ($LASTEXITCODE -eq 0) {
+          $releaseExists = ($LASTEXITCODE -eq 0)
+          $global:LASTEXITCODE = 0
+          if ($releaseExists) {
             throw "Release $tag already exists. Bump Version and FileVersion before pushing."
           }
           "version=$version" >> $env:GITHUB_OUTPUT
+          $global:LASTEXITCODE = 0
 
       - name: Restore
         run: dotnet restore src/RamTune/RamTune.csproj
