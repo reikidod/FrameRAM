@@ -1,8 +1,9 @@
 <UserControl x:Class="RamTune.Views.GamesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,24">
-        <StackPanel>
+    <Grid ClipToBounds="True">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+        <StackPanel Margin="0,0,0,48">
             <!-- Header -->
             <Grid Margin="2,4,0,14">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -352,5 +353,22 @@
                 </StackPanel>
             </StackPanel>
         </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+
+        <!-- Нижнее затухание: не перехватывает мышь и прокрутку -->
+        <Border Height="56"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Stretch"
+                Margin="0,0,8,0"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#000B1118" Offset="0.0"/>
+                    <GradientStop Color="#550B1118" Offset="0.35"/>
+                    <GradientStop Color="#CC0B1118" Offset="0.75"/>
+                    <GradientStop Color="#FF0B1118" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+    </Grid>
 </UserControl>
