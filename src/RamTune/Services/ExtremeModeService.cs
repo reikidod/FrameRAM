@@ -116,7 +116,11 @@ public sealed class ExtremeModeService
                 StartedAtUtc = DateTime.UtcNow,
                 KeepProcessNames = keep.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList()
             };
-            SaveSession();
+            if (!SaveSession())
+            {
+                _session = null;
+                throw new IOException("Не удалось сохранить журнал экстремального режима. Приложения не закрывались.");
+            }
 
             int explorerClosed = closeExplorerWindows ? CloseExplorerWindows() : 0;
 
@@ -186,25 +190,45 @@ public sealed class ExtremeModeService
                     try { startedUtc = process.StartTime.ToUniversalTime(); }
                     catch { startedUtc = DateTime.MinValue; }
 
+                    // Persist the recovery record BEFORE asking the application to close.
+                    // If FrameRAM crashes immediately after WM_CLOSE, the next launch can still restore it.
+                    var record = new ClosedAppRecord
+                    {
+                        ProcessName = name,
+                        ExecutablePath = imagePath,
+                        OriginalProcessId = pid,
+                        OriginalStartTimeUtc = startedUtc
+                    };
+                    lock (_sync)
+                    {
+                        session.ClosedApps.Add(record);
+                        if (!SaveSession())
+                        {
+                            session.ClosedApps.Remove(record);
+                            skipped++;
+                            continue;
+                        }
+                    }
+
                     // CloseMainWindow sends a graceful close request. We never call Kill/TerminateProcess.
                     bool closeRequested = process.CloseMainWindow();
-                    if (!closeRequested || !process.WaitForExit(CloseWaitMilliseconds))
+                    if (!closeRequested)
                     {
+                        RemoveClosedApp(session, record);
                         skipped++;
                         continue;
                     }
 
-                    lock (_sync)
+                    record.CloseRequested = true;
+                    lock (_sync) SaveSession();
+
+                    if (!process.WaitForExit(CloseWaitMilliseconds))
                     {
-                        session.ClosedApps.Add(new ClosedAppRecord
-                        {
-                            ProcessName = name,
-                            ExecutablePath = imagePath,
-                            OriginalProcessId = pid,
-                            OriginalStartTimeUtc = startedUtc
-                        });
-                        SaveSession();
+                        // Keep the journal entry: the user may accept a delayed save/close prompt later.
+                        skipped++;
+                        continue;
                     }
+
                     closed++;
                 }
                 catch (InvalidOperationException)
@@ -269,7 +293,11 @@ public sealed class ExtremeModeService
                         if (!_session!.ExplorerFolders.Contains(folder, StringComparer.OrdinalIgnoreCase))
                         {
                             _session.ExplorerFolders.Add(folder);
-                            SaveSession();
+                            if (!SaveSession())
+                            {
+                                _session.ExplorerFolders.RemoveAll(x => x.Equals(folder, StringComparison.OrdinalIgnoreCase));
+                                continue;
+                            }
                         }
                     }
 
@@ -326,6 +354,14 @@ public sealed class ExtremeModeService
                 continue;
             }
 
+            if (app.CloseRequested && IsOriginalProcessRunning(app))
+            {
+                // A close request may still be waiting on an unsaved-work prompt.
+                // Keep the journal entry so a later restore can relaunch it if it exits.
+                failed++;
+                continue;
+            }
+
             if (IsImageAlreadyRunning(app.ExecutablePath))
             {
                 alreadyRunning++;
@@ -341,7 +377,10 @@ public sealed class ExtremeModeService
                     WorkingDirectory = Path.GetDirectoryName(app.ExecutablePath) ?? Environment.CurrentDirectory,
                     UseShellExecute = true
                 };
-                Process.Start(startInfo);
+                using var startedProcess = Process.Start(startInfo);
+                if (startedProcess is null)
+                    throw new InvalidOperationException("Windows did not return a process handle for the launched application.");
+
                 restarted++;
                 RemoveClosedApp(session, app);
             }
@@ -412,6 +451,29 @@ public sealed class ExtremeModeService
         }
     }
 
+    private bool IsOriginalProcessRunning(ClosedAppRecord app)
+    {
+        if (app.OriginalProcessId <= 0 || app.OriginalStartTimeUtc == DateTime.MinValue)
+            return false;
+
+        try
+        {
+            using var process = Process.GetProcessById(app.OriginalProcessId);
+            if (process.HasExited)
+                return false;
+
+            DateTime startedUtc = process.StartTime.ToUniversalTime();
+            string? imagePath = TryGetImagePath(process);
+            return startedUtc == app.OriginalStartTimeUtc &&
+                   imagePath is not null &&
+                   imagePath.Equals(app.ExecutablePath, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private bool IsImageAlreadyRunning(string imagePath)
     {
         foreach (var process in Process.GetProcesses())
@@ -437,11 +499,17 @@ public sealed class ExtremeModeService
         {
             if (!File.Exists(_journalPath)) return null;
             var session = JsonSerializer.Deserialize<ExtremeModeSession>(File.ReadAllText(_journalPath), JsonOptions);
-            if (session is null || (!session.Active && session.ClosedApps.Count == 0 && session.ExplorerFolders.Count == 0))
+            if (session is null)
                 return null;
+
+            // Normalize nullable collections before inspecting them; malformed/older journals
+            // should not cause a null-reference failure that hides otherwise recoverable entries.
             session.ClosedApps ??= new List<ClosedAppRecord>();
             session.ExplorerFolders ??= new List<string>();
             session.KeepProcessNames ??= new List<string>();
+            if (!session.Active && session.ClosedApps.Count == 0 && session.ExplorerFolders.Count == 0)
+                return null;
+
             session.Active = true;
             return session;
         }
@@ -451,18 +519,20 @@ public sealed class ExtremeModeService
         }
     }
 
-    private void SaveSession()
+    private bool SaveSession()
     {
+        string temp = _journalPath + ".tmp";
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(_journalPath)!);
-            string temp = _journalPath + ".tmp";
             File.WriteAllText(temp, JsonSerializer.Serialize(_session, JsonOptions), new UTF8Encoding(false));
             File.Move(temp, _journalPath, overwrite: true);
+            return true;
         }
         catch
         {
-            // A journal write failure must not crash the UI. Restoration remains available in memory.
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            return false;
         }
     }
 
@@ -541,5 +611,6 @@ public sealed class ExtremeModeService
         public string ExecutablePath { get; set; } = string.Empty;
         public int OriginalProcessId { get; set; }
         public DateTime OriginalStartTimeUtc { get; set; }
+        public bool CloseRequested { get; set; }
     }
 }
