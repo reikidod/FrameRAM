@@ -110,8 +110,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="18"/>
-        <Setter Property="ClipToBounds" Value="True"/>
-        <Setter Property="Padding" Value="22"/>
+                <Setter Property="Padding" Value="22"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Effect">
             <Setter.Value>

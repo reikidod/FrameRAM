@@ -171,7 +171,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string CurrentPageTitle => CurrentPage switch
     {
-        AppPage.Overview => "Обзор",
+        AppPage.Overview => "Обзор памяти",
         AppPage.Games => "Игры",
         AppPage.Processes => "Процессы",
         _ => "Настройки"
@@ -250,11 +250,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         get
         {
-            string autopilot = AutopilotEnabled ? "автооптимизация включена" : "автооптимизация выключена";
+            string optimizationStatus = AutopilotEnabled ? "автооптимизация включена" : "автооптимизация выключена";
             string game = _activeGame != null
                 ? (AutopilotEnabled && AutoGameBoostEnabled ? $" · буст: {_activeGame.Name}" : $" · игра: {_activeGame.Name}")
                 : " · игровая оптимизация готова";
-            return $"{ByteFormatter.FormatGb(TotalGb)} ОЗУ · {autopilot}{game}";
+            return $"{ByteFormatter.FormatGb(TotalGb)} ОЗУ · {optimizationStatus}{game}";
         }
     }
 
@@ -494,8 +494,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_activeGame != null)
             {
                 if (AutopilotEnabled && AutoGameBoostEnabled)
-                    return $"« {_activeGame.Name}» запущена: фоновые процессы разгружены, автоматическая оптимизация контролирует доступную память.";
-                return $"« {_activeGame.Name}» запущена: игровая оптимизация выключена, процессы не разгружаются. Можно освободить память вручную кнопкой «Освободить сейчау».";
+                    return $"«{_activeGame.Name}» запущена: фоновые процессы разгружены, автоматическая оптимизация контролирует доступную память.";
+                return $"«{_activeGame.Name}» запущена: игровая оптимизация выключена, процессы не разгружаются. Можно освободить память вручную кнопкой «Освободить сейчас».";
             }
             if (!AutopilotEnabled)
                 return "Автоматическая оптимизация выключена и не будет запускаться. Нажмите «Освободить сейчас», чтобы освободить память.";

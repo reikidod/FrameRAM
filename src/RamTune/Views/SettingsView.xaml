@@ -251,7 +251,7 @@
                                     <TextBlock Text="справка" FontSize="10.5" Foreground="{StaticResource MintBrush}"/>
                                 </Border>
                             </Grid>
-                            <TextBlock Text="FrameRAM не «создаёт» новую память. Он возвращает доступную физическую память, сокращая рабочие наборы фоновых процессов и при необходимости очищая резервный список памяти (Standby List)."
+                            <TextBlock Text="FrameRAM не «создаёт» новую память. Он возвращает доступную физическую память, сокращая рабочие наборы фоновых процессов и при необходимости очищая кэш ожидания (Standby List)."
                                        FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="19" Margin="0,10,0,0"/>
                             <TextBlock Text="На 16 ГБ этого обычно достаточно, когда память занята браузером, лаунчерами и фоновыми приложениями. Освобождение выполняется только при реальной нехватке доступной памяти или по ручному запросу."
                                        FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="18" Margin="0,8,0,0"/>
@@ -276,7 +276,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Ellipse Width="6" Height="6" Fill="{StaticResource MintBrush}" VerticalAlignment="Top" Margin="0,5,0,0"/>
                                     <TextBlock Grid.Column="1" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="17">
-                                        <Run Text="Резервный список (Standby List): " FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/><Run Text="кэш страниц, который Windows может вернуть приложениям; в фоне очищается только низкоприоритетная часть, полная очистка — по явному действию или при критической нехватке."/>
+                                        <Run Text="Кэш ожидания (Standby List): " FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/><Run Text="кэш страниц, который Windows может вернуть приложениям; в фоне очищается только низкоприоритетная часть, полная очистка — по явному действию или при критической нехватке."/>
                                     </TextBlock>
                                 </Grid>
                                 <Grid Margin="0,0,0,8">
@@ -304,7 +304,7 @@
                             <Border Height="1" Background="#182740" Margin="0,13,0,11"/>
                             <Grid>
                                 <TextBlock Text="Версия" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
-                                <TextBlock Text="FrameRAM 1.2.1" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                <TextBlock Text="FrameRAM 1.2.2" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid Margin="0,6,0,0">
                                 <TextBlock Text="Платформа" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>

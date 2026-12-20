@@ -35,7 +35,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Memory hero -->
-                <Border Grid.Column="0" Style="{StaticResource HeroCard}" Padding="0" ClipToBounds="True">
+                <Border Grid.Column="0" Style="{StaticResource HeroCard}" Padding="0">
                     <Border.Background>
                         <RadialGradientBrush GradientOrigin="0.92,0.06" Center="0.92,0.06" RadiusX="0.62" RadiusY="0.95">
                             <GradientStop Color="#302DE2C4" Offset="0"/>
@@ -203,7 +203,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Game boost -->
-                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0" ClipToBounds="True">
+                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
                     <Border.Background>
                         <RadialGradientBrush GradientOrigin="0.06,0.1" Center="0.06,0.1" RadiusX="0.65" RadiusY="1.2">
                             <GradientStop Color="#307C6BFF" Offset="0"/>
