@@ -27,6 +27,12 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; }
     public bool MinimizeToTray { get; set; } = true;
     public bool TrayNotifications { get; set; } = true;
+    public List<string> ExtremeModeKeepProcesses { get; set; } = new()
+    {
+        "Discord.exe", "Steam.exe", "SteamWebHelper.exe", "RiotClientServices.exe",
+        "vgtray.exe", "EasyAntiCheat_EOS.exe", "BEService.exe", "FACEIT.exe", "FACEITClient.exe"
+    };
+    public bool ExtremeModeCloseExplorerWindows { get; set; }
 
     public void Normalize()
     {
@@ -36,6 +42,12 @@ public sealed class AppSettings
         GameBackgroundMinMb = Math.Clamp(GameBackgroundMinMb, 32, 512);
         ExcludedProcesses ??= new List<string>();
         CustomGames ??= new List<GameDefinition>();
+        ExtremeModeKeepProcesses ??= new List<string>();
+        ExtremeModeKeepProcesses = ExtremeModeKeepProcesses
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Select(x => x.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
         ExcludedProcesses = ExcludedProcesses
             .Where(x => !string.IsNullOrWhiteSpace(x))
             .Select(x => x.Trim())
