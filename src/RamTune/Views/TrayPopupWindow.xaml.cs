@@ -27,15 +27,25 @@ public partial class TrayPopupWindow : Window
 
     public void ShowAtCursor(System.Drawing.Point cursorPosition)
     {
-        Show();
-        Activate();
-
-        // NotifyIcon delivers physical screen coordinates. Keep the flyout on the same monitor
-        // and position its HWND in physical pixels so mixed-DPI desktops are handled correctly.
+        // Calculate available space in DIPs for the monitor where the tray icon lives.
+        // A bounded ScrollViewer keeps every action accessible on short or narrow screens.
         var screen = System.Windows.Forms.Screen.FromPoint(cursorPosition);
         var work = screen.WorkingArea;
         var dpi = GetMonitorDpi(cursorPosition);
         double scale = dpi / 96.0;
+
+        double availableWidthDip = Math.Max(240, work.Width / scale - 20);
+        double availableHeightDip = Math.Max(220, work.Height / scale - 24);
+        Width = Math.Min(352, availableWidthDip);
+        MinWidth = Math.Min(260, Width);
+        MaxWidth = availableWidthDip;
+        MaxHeight = availableHeightDip;
+        ContentScrollViewer.MaxHeight = Math.Max(160, availableHeightDip - 54);
+
+        Show();
+        UpdateLayout();
+        Activate();
+
         int width = (int)Math.Ceiling(ActualWidth * scale);
         int height = (int)Math.Ceiling(ActualHeight * scale);
 
