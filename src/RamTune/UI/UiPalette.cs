@@ -8,23 +8,23 @@ namespace RamTune.UI;
 /// </summary>
 public static class UiPalette
 {
-    public static readonly SolidColorBrush Bg = Frozen("#0D0F12");
-    public static readonly SolidColorBrush Sidebar = Frozen("#0D0F12");
-    public static readonly SolidColorBrush Card = Frozen("#15181E");
-    public static readonly SolidColorBrush CardElevated = Frozen("#191D24");
-    public static readonly SolidColorBrush Border = Frozen("#242933");
-    public static readonly SolidColorBrush BorderSoft = Frozen("#1C2028");
+    public static readonly SolidColorBrush Bg = Frozen("#0B1118");
+    public static readonly SolidColorBrush Sidebar = Frozen("#0B1118");
+    public static readonly SolidColorBrush Card = Frozen("#131D26");
+    public static readonly SolidColorBrush CardElevated = Frozen("#192631");
+    public static readonly SolidColorBrush Border = Frozen("#2A3A46");
+    public static readonly SolidColorBrush BorderSoft = Frozen("#202D39");
     public static readonly SolidColorBrush TextPrimary = Frozen("#FFFFFF");
-    public static readonly SolidColorBrush TextSecondary = Frozen("#A1A7B3");
-    public static readonly SolidColorBrush TextMuted = Frozen("#6B7280");
-    public static readonly SolidColorBrush Accent = Frozen("#10B981");
-    public static readonly SolidColorBrush AccentStrong = Frozen("#059669");
-    public static readonly SolidColorBrush Mint = Frozen("#10B981");
-    public static readonly SolidColorBrush Amber = Frozen("#F59E0B");
-    public static readonly SolidColorBrush Danger = Frozen("#EF4444");
-    public static readonly SolidColorBrush Violet = Frozen("#A3A3A3");
-    public static readonly SolidColorBrush Rose = Frozen("#A3A3A3");
-    public static readonly SolidColorBrush Cyan = Frozen("#10B981");
+    public static readonly SolidColorBrush TextSecondary = Frozen("#A9B6C2");
+    public static readonly SolidColorBrush TextMuted = Frozen("#748390");
+    public static readonly SolidColorBrush Accent = Frozen("#39DDA7");
+    public static readonly SolidColorBrush AccentStrong = Frozen("#17996F");
+    public static readonly SolidColorBrush Mint = Frozen("#35D4A0");
+    public static readonly SolidColorBrush Amber = Frozen("#F2B84B");
+    public static readonly SolidColorBrush Danger = Frozen("#F16C78");
+    public static readonly SolidColorBrush Violet = Frozen("#8B9CFF");
+    public static readonly SolidColorBrush Rose = Frozen("#F08BAA");
+    public static readonly SolidColorBrush Cyan = Frozen("#5CD6E8");
 
     public static readonly SolidColorBrush SystemBg = Frozen("#1F2933");
     public static readonly SolidColorBrush SystemFg = Frozen("#A1A7B3");
@@ -35,10 +35,10 @@ public static class UiPalette
     public static readonly SolidColorBrush BackgroundBg = Frozen("#1A1F27");
     public static readonly SolidColorBrush BackgroundFg = Frozen("#A1A7B3");
 
-    public static readonly LinearGradientBrush AccentGradient = Gradient("#10B981", "#10B981");
-    public static readonly LinearGradientBrush OptimalGradient = Gradient("#10B981", "#34D399");
-    public static readonly LinearGradientBrush BusyGradient = Gradient("#F59E0B", "#FBBF24");
-    public static readonly LinearGradientBrush LowGradient = Gradient("#EF4444", "#F87171");
+    public static readonly LinearGradientBrush AccentGradient = Gradient("#22C995", "#55E5B5");
+    public static readonly LinearGradientBrush OptimalGradient = Gradient("#22C995", "#55E5B5");
+    public static readonly LinearGradientBrush BusyGradient = Gradient("#F2B84B", "#FBBF24");
+    public static readonly LinearGradientBrush LowGradient = Gradient("#F16C78", "#F87171");
     public static readonly LinearGradientBrush VioletGradient = Gradient("#374151", "#6B7280");
 
     private static readonly SolidColorBrush BadgeSteamBg = Frozen("#1A1F27");

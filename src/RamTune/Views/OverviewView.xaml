@@ -26,7 +26,7 @@
                     </Button>
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding OptimizeNowCommand}">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconRefresh}" Width="15" Height="15" Stretch="Uniform" Fill="#05101E" VerticalAlignment="Center"/>
+                            <Path Data="{StaticResource IconRefresh}" Width="15" Height="15" Stretch="Uniform" Fill="#071810" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding OptimizeButtonText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -93,7 +93,7 @@
 
                                 <Grid Grid.Column="1" Width="138" Height="138" Margin="12,0,0,0">
                                     <controls:RingGauge Value="{Binding UsedPercent}" Maximum="100" ValueBrush="{StaticResource AccentBrush}"
-                                                        TrackBrush="#242933" Thickness="10"/>
+                                                        TrackBrush="#293744" Thickness="10"/>
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding UsedPercent, StringFormat={}{0:0}%}" FontSize="27" FontWeight="Bold"
                                                    Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"
@@ -230,7 +230,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="48" Height="48" CornerRadius="14" Background="#232A57" VerticalAlignment="Top">
+                                <Border Width="48" Height="48" CornerRadius="14" Background="#243D38" VerticalAlignment="Top">
                                     <Path Data="{StaticResource IconGame}" Width="24" Height="24" Stretch="Uniform" Fill="{StaticResource VioletBrush}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
@@ -253,7 +253,7 @@
                             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
                                 <Border Style="{StaticResource Inset}" Padding="9,6">
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="19" Height="19" CornerRadius="10" Background="#1B3359">
+                                        <Border Width="19" Height="19" CornerRadius="10" Background="#27453F">
                                             <TextBlock Text="1" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center"><Run Text="Найдено игр: "/><Run Text="{Binding InstalledCountText, Mode=OneWay}"/></TextBlock>
@@ -262,7 +262,7 @@
                                 <Path Data="{StaticResource IconChevronRight}" Width="9" Height="9" Stretch="Uniform" Fill="{StaticResource TextMutedBrush}" Margin="4,0" VerticalAlignment="Center"/>
                                 <Border Style="{StaticResource Inset}" Padding="9,6">
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="19" Height="19" CornerRadius="10" Background="#2D2A58">
+                                        <Border Width="19" Height="19" CornerRadius="10" Background="#3B493A">
                                             <TextBlock Text="2" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource VioletBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <TextBlock Text="Запустите игру" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>

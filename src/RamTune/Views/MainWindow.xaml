@@ -4,9 +4,9 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:views="clr-namespace:RamTune.Views"
         Title="FrameRAM" Icon="pack://application:,,,/Assets/app.ico"
-        Width="1360" Height="820" MinWidth="1180" MinHeight="720"
+        Width="1320" Height="800" MinWidth="1080" MinHeight="680"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
-        Background="#060A12" Foreground="#F3F7FD"
+        Background="#0B1118" Foreground="#F3F7FD"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
@@ -15,10 +15,10 @@
                             CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
 
-    <Border x:Name="RootBorder" Background="{StaticResource BgBrush}" BorderBrush="#17243A" BorderThickness="1">
+    <Border x:Name="RootBorder" Background="{StaticResource BgBrush}" BorderBrush="#263944" BorderThickness="1">
         <Grid>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="244"/>
+                <ColumnDefinition Width="232"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
@@ -33,13 +33,13 @@
 
                     <!-- Brand -->
                     <StackPanel Orientation="Horizontal" Margin="20,20,12,20">
-                        <Image Source="pack://application:,,,/Assets/app.png" Width="44" Height="44"
+                        <Image Source="pack://application:,,,/Assets/app.png" Width="42" Height="42"
                                RenderOptions.BitmapScalingMode="HighQuality" RenderOptions.EdgeMode="Unspecified"
                                UseLayoutRounding="True" SnapsToDevicePixels="True" VerticalAlignment="Center"/>
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="FrameRAM" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                        FontFamily="Segoe UI Variable Display, Segoe UI"/>
-                            <TextBlock Text="управление игровой памятью" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
+                            <TextBlock Text="умное управление памятью" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -64,9 +64,9 @@
                                 <Path Data="{StaticResource IconGame}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Grid.Column="1" Text="Игры" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                                <Border Grid.Column="2" Background="#162A47" CornerRadius="8" Padding="7,1" VerticalAlignment="Center"
+                                <Border Grid.Column="2" Background="#16372E" CornerRadius="8" Padding="7,1" VerticalAlignment="Center"
                                         Visibility="Collapsed">
-                                    <TextBlock Text="{Binding InstalledCountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="#8FC0FF"/>
+                                    <TextBlock Text="{Binding InstalledCountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="#83E2C2"/>
                                 </Border>
                             </Grid>
                         </RadioButton>
@@ -103,7 +103,7 @@
                                            HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </Grid>
                             <TextBlock Text="{Binding AutopilotMiniSummary}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,6,0,0"/>
-                            <Border Height="1" Background="#182740" Margin="0,11,0,10"/>
+                            <Border Height="1" Background="#20313B" Margin="0,11,0,10"/>
                             <Grid>
                                 <TextBlock Text="Освобождено за сессию" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
                                 <TextBlock Text="{Binding SessionFreedText}" Foreground="{StaticResource MintBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
@@ -111,8 +111,8 @@
                             <TextBlock Text="{Binding SessionSummaryText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0"
                                        TextTrimming="CharacterEllipsis"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <Border Background="#12263D" CornerRadius="6" Padding="6,2">
-                                    <TextBlock Text="{Binding CurrentVersionText}" FontSize="10" FontWeight="SemiBold" Foreground="#8FC0FF"/>
+                                <Border Background="#17342F" CornerRadius="6" Padding="6,2">
+                                    <TextBlock Text="{Binding CurrentVersionText}" FontSize="10" FontWeight="SemiBold" Foreground="#83E2C2"/>
                                 </Border>
                                 <TextBlock Text="права администратора" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
                                            Margin="8,0,0,0" VerticalAlignment="Center"/>
@@ -139,7 +139,7 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
                                 shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Border Background="#0C1626" BorderBrush="#1A2C46" BorderThickness="1" CornerRadius="10" Height="28"
+                        <Border Background="#101B24" BorderBrush="#2A3D46" BorderThickness="1" CornerRadius="10" Height="28"
                                 Padding="10,0" Margin="0,8,10,0" VerticalAlignment="Center" ToolTip="Текущее состояние памяти">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Ellipse Width="7" Height="7" Fill="{Binding PressureForeground}" VerticalAlignment="Center"/>
@@ -172,8 +172,8 @@
                     <Ellipse Width="680" Height="680" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-360,-250,0" IsHitTestVisible="False">
                         <Ellipse.Fill>
                             <RadialGradientBrush>
-                                <GradientStop Color="#2A4A84F5" Offset="0"/>
-                                <GradientStop Color="#004A84F5" Offset="1"/>
+                                <GradientStop Color="#2835B98B" Offset="0"/>
+                                <GradientStop Color="#0035B98B" Offset="1"/>
                             </RadialGradientBrush>
                         </Ellipse.Fill>
                     </Ellipse>
@@ -188,13 +188,13 @@
                     <Ellipse Width="420" Height="420" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-230,-210,0,0" IsHitTestVisible="False">
                         <Ellipse.Fill>
                             <RadialGradientBrush>
-                                <GradientStop Color="#1C7C6BFF" Offset="0"/>
-                                <GradientStop Color="#007C6BFF" Offset="1"/>
+                                <GradientStop Color="#1C46B58D" Offset="0"/>
+                                <GradientStop Color="#0046B58D" Offset="1"/>
                             </RadialGradientBrush>
                         </Ellipse.Fill>
                     </Ellipse>
 
-                    <Grid x:Name="PageHost" Margin="28,2,28,22">
+                    <Grid x:Name="PageHost" Margin="26,2,26,22">
                         <views:OverviewView x:Name="OverviewPage"/>
                         <views:GamesView x:Name="GamesPage" Visibility="Collapsed"/>
                         <views:ProcessesView x:Name="ProcessesPage" Visibility="Collapsed"/>
@@ -204,13 +204,13 @@
 
                 <!-- Toast -->
                 <Border x:Name="ToastBorder" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                        Margin="0,0,28,24" Background="#102033" BorderBrush="#2C4A75" BorderThickness="1"
+                        Margin="0,0,28,24" Background="#14251F" BorderBrush="#2B5547" BorderThickness="1"
                         CornerRadius="14" Padding="14,11" Opacity="0" Visibility="Collapsed" Panel.ZIndex="30" MaxWidth="480">
                     <Border.Effect>
                         <DropShadowEffect Color="#000000" BlurRadius="26" ShadowDepth="6" Opacity="0.5" Direction="270"/>
                     </Border.Effect>
                     <StackPanel Orientation="Horizontal">
-                        <Border x:Name="ToastIconBg" Width="26" Height="26" CornerRadius="13" Background="#123330">
+                        <Border x:Name="ToastIconBg" Width="26" Height="26" CornerRadius="13" Background="#15382E">
                             <Path x:Name="ToastIcon" Data="{StaticResource IconCheck}" Fill="{StaticResource MintBrush}"
                                   Width="13" Height="13" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
