@@ -63,6 +63,7 @@ public sealed class ExtremeModeService
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
+                        (protectedGameProcessId > 0 && process.Id == protectedGameProcessId) ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
                         continue;
@@ -94,6 +95,7 @@ public sealed class ExtremeModeService
     public async Task<ExtremeModeActivationResult> ActivateAsync(
         IEnumerable<string> keepProcessNames,
         bool closeExplorerWindows,
+        int protectedGameProcessId = 0,
         CancellationToken cancellationToken = default)
     {
         await _gate.WaitAsync(cancellationToken);
@@ -119,7 +121,7 @@ public sealed class ExtremeModeService
             int explorerClosed = closeExplorerWindows ? CloseExplorerWindows() : 0;
 
             var closeResult = await Task.Run(
-                () => CloseUserApplications(_session, keep, cancellationToken),
+                () => CloseUserApplications(_session!, keep, protectedGameProcessId, cancellationToken),
                 cancellationToken);
 
             return new ExtremeModeActivationResult(closeResult.Closed, closeResult.Skipped, explorerClosed);
@@ -150,6 +152,7 @@ public sealed class ExtremeModeService
     private (int Closed, int Skipped) CloseUserApplications(
         ExtremeModeSession session,
         HashSet<string> keep,
+        int protectedGameProcessId,
         CancellationToken cancellationToken)
     {
         int closed = 0;

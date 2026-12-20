@@ -704,7 +704,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         try
         {
-            var result = await _extremeModeService.ActivateAsync(keep, closeExplorerWindows, _cts.Token);
+            var result = await _extremeModeService.ActivateAsync(
+                keep, closeExplorerWindows, _extremeModeGamePid, _cts.Token);
             OnPropertyChanged(nameof(IsExtremeModeActive));
             OnPropertyChanged(nameof(ExtremeModeButtonText));
 
