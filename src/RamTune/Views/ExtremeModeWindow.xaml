@@ -129,10 +129,14 @@
             </StackPanel>
 
             <Grid Grid.Row="5" Margin="0,18,0,0">
-                <TextBlock Text="Без обнаруженной игры режим можно вернуть вручную кнопкой сверху или через трей."
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Без обнаруженной игры режим можно вернуть вручную кнопкой сверху или через трей."
                            FontSize="10.5" Foreground="#7F8C9E" TextWrapping="Wrap" VerticalAlignment="Center"
-                           MaxWidth="350"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                           Margin="0,0,16,0"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Content="Отмена" Width="104" Height="38" Margin="0,0,9,0"
                             Background="#192631" Foreground="#D4DDE9" BorderBrush="#39524F"
                             BorderThickness="1" Click="Cancel_Click"/>

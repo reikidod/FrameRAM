@@ -95,28 +95,44 @@
                             BorderBrush="#1B2B44" BorderThickness="1" Padding="15,13,15,13">
                         <StackPanel>
                             <Grid>
-                                <StackPanel Orientation="Horizontal">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" MinWidth="0" Margin="0,0,8,0">
                                     <Ellipse Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Автоматический режим" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                    <TextBlock Text="Автоматический режим" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"
+                                               Margin="8,0,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <TextBlock Text="{Binding AutopilotStatusText}" Foreground="{Binding AutopilotStatusBrush}" FontSize="11.5"
+                                <TextBlock Grid.Column="1" Text="{Binding AutopilotStatusText}" Foreground="{Binding AutopilotStatusBrush}" FontSize="11.5"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </Grid>
                             <TextBlock Text="{Binding AutopilotMiniSummary}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,6,0,0"/>
                             <Border Height="1" Background="#20313B" Margin="0,11,0,10"/>
                             <Grid>
-                                <TextBlock Text="Освобождено за время работы" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
-                                <TextBlock Text="{Binding SessionFreedText}" Foreground="{StaticResource MintBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Освобождено за время работы" Foreground="{StaticResource TextSecondaryBrush}"
+                                           FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding SessionFreedText}" Foreground="{StaticResource MintBrush}"
+                                           FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <TextBlock Text="{Binding SessionSummaryText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0"
                                        TextTrimming="CharacterEllipsis"/>
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <Border Background="#17342F" CornerRadius="6" Padding="6,2">
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="#17342F" CornerRadius="6" Padding="6,2" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding CurrentVersionText}" FontSize="10" FontWeight="SemiBold" Foreground="#83E2C2"/>
                                 </Border>
-                                <TextBlock Text="расширенный доступ Windows" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
-                                           Margin="8,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
+                                <TextBlock Grid.Column="1" Text="расширенный доступ Windows" Foreground="{StaticResource TextMutedBrush}"
+                                           FontSize="10.5" Margin="8,0,0,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </StackPanel>
                     </Border>
                 </Grid>

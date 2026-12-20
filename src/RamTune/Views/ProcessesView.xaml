@@ -91,7 +91,7 @@
 
                 <!-- Rows -->
                 <ListView Grid.Row="1" ItemsSource="{Binding FilteredProcesses}" ItemContainerStyle="{StaticResource ProcessItemStyle}"
-                          Background="Transparent" BorderThickness="0" Padding="6,6,2,8"
+                          Background="Transparent" BorderThickness="0" Padding="6,6,2,56"
                           ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                           ScrollViewer.CanContentScroll="True"
                           VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
@@ -157,6 +157,19 @@
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
+
+                <!-- Нижнее затухание списка; прокрутку не перехватывает -->
+                <Border Grid.Row="1" Height="56" VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                        Margin="0,0,8,0" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#000B1118" Offset="0.0"/>
+                            <GradientStop Color="#550B1118" Offset="0.35"/>
+                            <GradientStop Color="#CC0B1118" Offset="0.75"/>
+                            <GradientStop Color="#FF0B1118" Offset="1.0"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
             </Grid>
         </Border>
     </Grid>
