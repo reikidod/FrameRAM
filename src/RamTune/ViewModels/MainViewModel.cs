@@ -55,6 +55,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _processSearchText = string.Empty;
 
     private readonly UpdateService _updateService = new();
+    private readonly ExtremeModeService _extremeModeService = new();
+    private bool _isExtremeModeBusy;
+    private bool _extremeRestorePending;
+    private int _extremeModeGamePid;
+    private DispatcherTimer? _extremeGameExitTimer;
     private bool _isCheckingUpdate;
     private string _updateStatusText = "Обновления ещё не проверялись.";
 
@@ -121,6 +126,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ScanGamesCommand = new AsyncRelayCommand(() => ScanGamesAsync(manual: true), () => !_isScanningGames && !_disposed);
         SetGamesFilterCommand = new RelayCommand(p => SetGamesFilter(p as string));
         CheckUpdatesCommand = new AsyncRelayCommand(CheckUpdatesAsync, () => !_isCheckingUpdate && !_disposed);
+        ToggleExtremeModeCommand = new RelayCommand(ToggleExtremeMode, () => !_isExtremeModeBusy && !_disposed);
 
         OptimizeNowCommand.ErrorOccurred += HandleCommandError;
         BoostNowCommand.ErrorOccurred += HandleCommandError;
@@ -135,6 +141,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public event Action<AppPage>? PageChangeRequested;
     public event Action<string, bool>? ToastRequested;
     public event Action<string>? TrayBalloonRequested;
+    public event Action? ExtremeModeConfigurationRequested;
 
     // ------------------------------------------------------------------ commands
 
@@ -149,6 +156,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public AsyncRelayCommand CheckUpdatesCommand { get; }
     public AsyncRelayCommand ScanGamesCommand { get; }
     public RelayCommand SetGamesFilterCommand { get; }
+    public RelayCommand ToggleExtremeModeCommand { get; }
 
     // ------------------------------------------------------------------ collections
 
@@ -655,6 +663,172 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string OptimizeButtonText => _activeAction == "optimize" ? "Освобождаю…" : "Освободить память";
     public string BoostButtonText => _activeAction == "boost" ? "Бустую…" : "Буст сейчас";
+    public bool IsExtremeModeActive => _extremeModeService.IsActive;
+    public string ExtremeModeButtonText => _isExtremeModeBusy
+        ? "Подготовка…"
+        : IsExtremeModeActive ? "Вернуть приложения" : "Экстремальный режим";
+    public IReadOnlyList<string> ExtremeModeKeepProcessNames => _settings.ExtremeModeKeepProcesses;
+    public bool ExtremeModeCloseExplorerWindows => _settings.ExtremeModeCloseExplorerWindows;
+
+    public IReadOnlyList<ExtremeModeProcessCandidate> GetExtremeModeProcessCandidates()
+        => _extremeModeService.GetProcessCandidates();
+
+    private void ToggleExtremeMode()
+    {
+        if (_isExtremeModeBusy || _disposed) return;
+        if (_extremeModeService.IsActive)
+            _ = RestoreExtremeModeAsync("режим выключен вручную");
+        else
+            ExtremeModeConfigurationRequested?.Invoke();
+    }
+
+    public async Task StartExtremeModeAsync(IEnumerable<string> keepProcessNames, bool closeExplorerWindows)
+    {
+        if (_isExtremeModeBusy || _disposed || _extremeModeService.IsActive) return;
+
+        SetExtremeModeBusy(true);
+        _extremeRestorePending = false;
+        _extremeModeGamePid = _activeGame?.Pid ?? 0;
+
+        var keep = (keepProcessNames ?? Array.Empty<string>())
+            .Select(x => (x ?? string.Empty).Trim())
+            .Where(x => x.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        _settings.ExtremeModeKeepProcesses = keep;
+        _settings.ExtremeModeCloseExplorerWindows = closeExplorerWindows;
+        SaveSettings();
+        OnPropertyChanged(nameof(ExtremeModeKeepProcessNames));
+        OnPropertyChanged(nameof(ExtremeModeCloseExplorerWindows));
+
+        try
+        {
+            var result = await _extremeModeService.ActivateAsync(keep, closeExplorerWindows, _cts.Token);
+            OnPropertyChanged(nameof(IsExtremeModeActive));
+            OnPropertyChanged(nameof(ExtremeModeButtonText));
+
+            AddLog(new LogEntry
+            {
+                Kind = LogKind.Game,
+                Message = $"Экстремальный режим включён: закрыто приложений — {result.ClosedProcesses}, окон Проводника — {result.ClosedExplorerWindows}; не закрыто — {result.SkippedProcesses}."
+            });
+            RaiseToast($"Экстремальный режим включён · закрыто приложений: {result.ClosedProcesses}", true);
+            NotifyTray($"Экстремальный режим включён. Закрыто приложений: {result.ClosedProcesses}.");
+
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            AddLog(new LogEntry { Kind = LogKind.Warning, Message = "Не удалось включить экстремальный режим: " + ex.Message });
+            RaiseToast("Не удалось включить экстремальный режим: " + ex.Message, false);
+            if (_extremeModeService.IsActive)
+            {
+                try { await _extremeModeService.RestoreAsync(CancellationToken.None); } catch { }
+            }
+            OnPropertyChanged(nameof(IsExtremeModeActive));
+        }
+        finally
+        {
+            SetExtremeModeBusy(false);
+        }
+
+        if (_extremeRestorePending && _extremeModeService.IsActive && !_disposed)
+            await RestoreExtremeModeAsync("игра завершилась во время подготовки режима");
+    }
+
+    public async Task RestoreExtremeModeAsync(string reason = "режим выключен вручную")
+    {
+        if (!_extremeModeService.IsActive) return;
+        if (_isExtremeModeBusy)
+        {
+            _extremeRestorePending = true;
+            return;
+        }
+
+        SetExtremeModeBusy(true);
+        _extremeRestorePending = false;
+        _extremeGameExitTimer?.Stop();
+        try
+        {
+            var result = await _extremeModeService.RestoreAsync(_cts.Token);
+            OnPropertyChanged(nameof(IsExtremeModeActive));
+            OnPropertyChanged(nameof(ExtremeModeButtonText));
+
+            if (_extremeModeService.IsActive)
+            {
+                AddLog(new LogEntry
+                {
+                    Kind = LogKind.Warning,
+                    Message = $"Восстановление завершено не полностью ({reason}): осталось восстановить элементов — {result.Failed}."
+                });
+                RaiseToast("Не все приложения удалось восстановить. Повторите действие через кнопку режима.", false);
+            }
+            else
+            {
+                AddLog(new LogEntry
+                {
+                    Kind = LogKind.Success,
+                    Message = $"Приложения восстановлены ({reason}): запущено — {result.RestartedProcesses}, окон Проводника — {result.OpenedExplorerWindows}, уже работало — {result.AlreadyRunning}."
+                });
+                RaiseToast($"Обычный режим восстановлен · запущено приложений: {result.RestartedProcesses}", true);
+                NotifyTray("Экстремальный режим выключен. Приложения восстановлены.");
+                _extremeModeGamePid = 0;
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            AddLog(new LogEntry { Kind = LogKind.Warning, Message = "Ошибка восстановления приложений: " + ex.Message });
+            RaiseToast("Ошибка восстановления приложений: " + ex.Message, false);
+        }
+        finally
+        {
+            SetExtremeModeBusy(false);
+        }
+    }
+
+    private void SetExtremeModeBusy(bool value)
+    {
+        _isExtremeModeBusy = value;
+        OnPropertyChanged(nameof(ExtremeModeButtonText));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void MonitorExtremeGameSession(ActiveGameInfo? activeGame)
+    {
+        if (!_extremeModeService.IsActive) return;
+
+        if (_extremeModeGamePid == 0 && activeGame != null)
+        {
+            _extremeModeGamePid = activeGame.Pid;
+            return;
+        }
+        if (_extremeModeGamePid == 0) return;
+
+        if (activeGame != null && activeGame.Pid == _extremeModeGamePid)
+        {
+            _extremeGameExitTimer?.Stop();
+            return;
+        }
+
+        if (_extremeGameExitTimer == null)
+        {
+            _extremeGameExitTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _extremeGameExitTimer.Tick += (_, _) =>
+            {
+                _extremeGameExitTimer?.Stop();
+                if (!_extremeModeService.IsActive) return;
+                if (_activeGame?.Pid == _extremeModeGamePid) return;
+                if (_isExtremeModeBusy)
+                    _extremeRestorePending = true;
+                else
+                    _ = RestoreExtremeModeAsync("игра завершена");
+            };
+        }
+        if (!_extremeGameExitTimer.IsEnabled)
+            _extremeGameExitTimer.Start();
+    }
 
     private void UpdateGameProperties()
     {
@@ -671,6 +845,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var oldActive = _activeGame;
         var newActive = report.ActiveGame;
         _activeGame = newActive;
+        MonitorExtremeGameSession(newActive);
         bool activeChanged = (oldActive == null) != (newActive == null) ||
                              (oldActive != null && newActive != null &&
                               (oldActive.Pid != newActive.Pid || !oldActive.Executable.Equals(newActive.Executable, StringComparison.OrdinalIgnoreCase)));
@@ -790,6 +965,26 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (_initialized) return;
         _initialized = true;
+
+        // Если Windows или FrameRAM завершились во время игрового режима, восстановить сохранённый список.
+        if (!_previewMode && _extremeModeService.HasPendingSession)
+        {
+            try
+            {
+                var recovered = await _extremeModeService.RestoreAsync(_cts.Token);
+                AddLog(new LogEntry
+                {
+                    Kind = LogKind.Info,
+                    Message = $"Восстановление незавершённой игровой сессии: приложений — {recovered.RestartedProcesses}, окон Проводника — {recovered.OpenedExplorerWindows}."
+                });
+                OnPropertyChanged(nameof(IsExtremeModeActive));
+            }
+            catch (Exception ex)
+            {
+                AddLog(new LogEntry { Kind = LogKind.Warning, Message = "Не удалось восстановить незавершённую игровую сессию: " + ex.Message });
+            }
+        }
+
         _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         _pollTimer.Tick += async (_, _) => await PollAsync();
         _pollTimer.Start();
@@ -1276,6 +1471,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (_disposed) return;
         _disposed = true;
         _pollTimer?.Stop();
+        _extremeGameExitTimer?.Stop();
+        if (!_previewMode)
+        {
+            try { _extremeModeService.RestoreAsync(CancellationToken.None).GetAwaiter().GetResult(); }
+            catch { }
+        }
         if (!_previewMode)
         {
             try { _settingsService.Save(_settings); } catch { }
