@@ -1055,7 +1055,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             UpdateStatusText = "Проверка обновлений...";
-            var result = await _updateService.CheckAsync(_cts.Token).ConfigureAwait(false);
+            var result = await _updateService.CheckAsync(_cts.Token);
             UpdateStatusText = result.Message;
 
             if (!result.UpdateAvailable || string.IsNullOrWhiteSpace(result.DownloadUrl))
@@ -1068,7 +1068,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!silent)
                 AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Найдено обновление {result.LatestVersion}. Загрузка..." });
             UpdateStatusText = silent ? "Обновление загружается в фоне..." : $"Загрузка обновления {result.LatestVersion}...";
-            var apply = await _updateService.DownloadAndApplyAsync(result, _cts.Token).ConfigureAwait(false);
+            var apply = await _updateService.DownloadAndApplyAsync(result, _cts.Token);
             UpdateStatusText = apply.Message;
 
             if (!apply.Ok)
