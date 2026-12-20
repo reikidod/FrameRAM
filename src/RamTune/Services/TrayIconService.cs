@@ -52,7 +52,7 @@ public sealed class TrayIconService : IDisposable
         }
     }
 
-    private void ShowPopup(Point cursor)
+    private void ShowPopup(System.Drawing.Point cursor)
     {
         if (_disposed) return;
 

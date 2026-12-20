@@ -113,7 +113,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,0,0">
                     <TextBlock Text="FRAMERAM" FontSize="10" FontWeight="Bold"
-                               Foreground="#7F91A8" CharacterSpacing="1.7"/>
+                               Foreground="#7F91A8"/>
                     <TextBlock Text="{Binding CurrentVersionLabel}" FontSize="11.5"
                                Foreground="#E8EEF7" FontWeight="SemiBold" Margin="0,1,0,0"/>
                 </StackPanel>
@@ -171,8 +171,6 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5,0,0,0">
                         <TextBlock Text="{Binding ExtremeModeButtonText}" FontSize="12.5"
                                    Foreground="#FFF2D9" FontWeight="Bold"/>
-                        <TextBlock Text="{Binding IsExtremeModeActive, Converter={StaticResource BoolToVis},
-                                                   ConverterParameter=x}" Visibility="Collapsed"/>
                         <TextBlock Text="Профиль приложений для игры" FontSize="10.5"
                                    Foreground="#B8A98D" Margin="0,2,0,0"/>
                     </StackPanel>
