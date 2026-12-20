@@ -35,7 +35,7 @@ public sealed class TrayIconService : IDisposable
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
-    private void OnNotifyIconMouseClick(object? sender, MouseEventArgs e)
+    private void OnNotifyIconMouseClick(object? sender, System.Windows.Forms.MouseEventArgs e)
     {
         if (_disposed) return;
 
