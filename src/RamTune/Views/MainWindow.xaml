@@ -4,14 +4,14 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:views="clr-namespace:RamTune.Views"
         Title="FrameRAM" Icon="pack://application:,,,/Assets/app.ico"
-        Width="1440" Height="810" MinWidth="1440" MinHeight="810"
-        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize"
+        Width="1360" Height="820" MinWidth="1180" MinHeight="720"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="#060A12" Foreground="#F3F7FD"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <shell:WindowChrome.WindowChrome>
-        <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="0" GlassFrameThickness="0"
+        <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0"
                             CornerRadius="0" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
 
@@ -39,7 +39,7 @@
                         <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="FrameRAM" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                        FontFamily="Segoe UI Variable Display, Segoe UI"/>
-                            <TextBlock Text="игровой автопилот памяти" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
+                            <TextBlock Text="управление игровой памятью" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -50,7 +50,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconOverview}" Width="17" Height="17" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Пульс памяти" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Обзор памяти" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}"
@@ -63,7 +63,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Path Data="{StaticResource IconGame}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Grid.Column="1" Text="Игровой режим" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Игры" Margin="12,0,0,0" VerticalAlignment="Center"/>
                                 <Border Grid.Column="2" Background="#162A47" CornerRadius="8" Padding="7,1" VerticalAlignment="Center"
                                         Visibility="Collapsed">
                                     <TextBlock Text="{Binding InstalledCountText}" FontSize="10.5" FontWeight="SemiBold" Foreground="#8FC0FF"/>
@@ -75,7 +75,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconProcesses}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Потребление ОЗУ" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Процессы" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
@@ -85,19 +85,19 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconSettings}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Конфигурация" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Настройки" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                     </StackPanel>
 
-                    <!-- Autopilot status card -->
+                    <!-- Memory optimization status card -->
                     <Border Grid.Row="2" Margin="14,0,14,14" CornerRadius="16" Background="#0D1626"
                             BorderBrush="#1B2B44" BorderThickness="1" Padding="15,13,15,13">
                         <StackPanel>
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Ellipse Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Автопилот" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                    <TextBlock Text="Автооптимизация" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="8,0,0,0"/>
                                 </StackPanel>
                                 <TextBlock Text="{Binding AutopilotStatusText}" Foreground="{Binding AutopilotStatusBrush}" FontSize="11.5"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
@@ -112,7 +112,7 @@
                                        TextTrimming="CharacterEllipsis"/>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                 <Border Background="#12263D" CornerRadius="6" Padding="6,2">
-                                    <TextBlock Text="v1.2" FontSize="10" FontWeight="SemiBold" Foreground="#8FC0FF"/>
+                                    <TextBlock Text="v1.2.1" FontSize="10" FontWeight="SemiBold" Foreground="#8FC0FF"/>
                                 </Border>
                                 <TextBlock Text="права администратора" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
                                            Margin="8,0,0,0" VerticalAlignment="Center"/>

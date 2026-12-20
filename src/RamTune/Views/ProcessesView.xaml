@@ -11,7 +11,7 @@
         <!-- Header -->
         <Grid Margin="2,4,0,14">
             <StackPanel>
-                    <TextBlock Text="Потребление ОЗУ" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Процессы" Style="{StaticResource PageTitle}"/>
                 <TextBlock Text="Кто занимает память прямо сейчас. RAMTune сам защищает системные процессы, игры и активное окно."
                            Style="{StaticResource PageSubtitle}"/>
             </StackPanel>

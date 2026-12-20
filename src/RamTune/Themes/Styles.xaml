@@ -110,8 +110,9 @@
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="18"/>
+        <Setter Property="ClipToBounds" Value="True"/>
         <Setter Property="Padding" Value="22"/>
-        <Setter Property="SnapsToDevicePixels" Value="False"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.16" Color="#000000"/>
@@ -136,7 +137,7 @@
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="12"/>
         <Setter Property="Padding" Value="13,11"/>
-        <Setter Property="SnapsToDevicePixels" Value="False"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
     </Style>
     <Style x:Key="Chip" TargetType="Border">
         <Setter Property="Background" Value="#131F32"/>

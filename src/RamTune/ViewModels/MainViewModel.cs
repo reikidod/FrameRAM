@@ -127,7 +127,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ScanGamesCommand.ErrorOccurred += HandleCommandError;
         CheckUpdatesCommand.ErrorOccurred += HandleCommandError;
 
-        AddLog(new LogEntry { Kind = LogKind.Success, Message = "FrameRAM запущен. Автопилот следит за памятью." });
+        AddLog(new LogEntry { Kind = LogKind.Success, Message = "FrameRAM запущен. Автоматическая оптимизация памяти готова." });
     }
 
     // ------------------------------------------------------------------ events
@@ -172,7 +172,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string CurrentPageTitle => CurrentPage switch
     {
         AppPage.Overview => "Обзор",
-        AppPage.Games => "Игровой буст",
+        AppPage.Games => "Игры",
         AppPage.Processes => "Процессы",
         _ => "Настройки"
     };
@@ -250,10 +250,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         get
         {
-            string autopilot = AutopilotEnabled ? "автопилот активен" : "автопилот выключен";
+            string autopilot = AutopilotEnabled ? "автооптимизация включена" : "автооптимизация выключена";
             string game = _activeGame != null
                 ? (AutopilotEnabled && AutoGameBoostEnabled ? $" · буст: {_activeGame.Name}" : $" · игра: {_activeGame.Name}")
-                : " · игровой буст готов";
+                : " · игровая оптимизация готова";
             return $"{ByteFormatter.FormatGb(TotalGb)} ОЗУ · {autopilot}{game}";
         }
     }
@@ -303,7 +303,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             AddLog(new LogEntry
             {
                 Kind = value ? LogKind.Success : LogKind.Info,
-                Message = value ? "Автопилот включён — FrameRAM снова следит за памятью." : "Автопилот выключен. Автоматическая разгрузка остановлена."
+                Message = value ? "Автоматическая оптимизация включена — FrameRAM следит за доступной памятью." : "Автоматическая оптимизация выключена."
             });
             RaiseSettingsDependents();
         }
@@ -494,14 +494,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_activeGame != null)
             {
                 if (AutopilotEnabled && AutoGameBoostEnabled)
-                    return $"« {_activeGame.Name}» запущена: фоновые процессы разгружены, автопилот контролирует доступную память.";
-                return $"« {_activeGame.Name}» запущена: автобуст выключён, процессы не разгружаются. Можно освободить память вручную кнопкой «Освободить сейчау».";
+                    return $"« {_activeGame.Name}» запущена: фоновые процессы разгружены, автоматическая оптимизация контролирует доступную память.";
+                return $"« {_activeGame.Name}» запущена: игровая оптимизация выключена, процессы не разгружаются. Можно освободить память вручную кнопкой «Освободить сейчау».";
             }
             if (!AutopilotEnabled)
-                return "Автопилот выключёна сейчас не будет запускаться. Нажмите «Освободить сейчас», чтобы освободить память.";
+                return "Автоматическая оптимизация выключена и не будет запускаться. Нажмите «Освободить сейчас», чтобы освободить память.";
             if (!AutoGameBoostEnabled)
-                return "Автобуст при запуске игры выключен. Включите автопилот, чтобы FrameRAM разгружал фон при запуске игры.";
-                return "Автопилот активен. FrameRAM обслужитает запущенную игру и разгрузит фоновые процессы при нехватке доступной памяти.";
+                return "Оптимизация при запуске игры выключена. Включите её в настройках, чтобы FrameRAM освобождал память при запуске игры.";
+                return "Автоматическая оптимизация активна. FrameRAM будет контролировать доступную память и при необходимости разгружать фоновые процессы.";
         }
     }
 

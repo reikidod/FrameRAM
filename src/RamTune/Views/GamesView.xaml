@@ -63,7 +63,7 @@
                                 <StackPanel Orientation="Horizontal" Margin="0,11,0,0">
                                     <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoGameBoostEnabled}" VerticalAlignment="Center"/>
                                     <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Автобуст при запуске игры" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
+                                        <TextBlock Text="Оптимизация при запуске игры" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold"/>
                                         <TextBlock Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,1,0,0">
                                             <Run Text="Сейчас: "/>
                                             <Run Text="{Binding AutoBoostSummaryText, Mode=OneWay}"/>
@@ -309,7 +309,7 @@
                                     <TextBlock Text="3" FontSize="12" FontWeight="Bold" Foreground="{StaticResource MintBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" Margin="11,0,0,0">
-                                    <TextBlock Text="Автопилот следит сам" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Автооптимизация включена" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
                                     <TextBlock Text="Когда свободной памяти мало (в игре порог от 1,5 ГБ), освобождает память только при реальной необходимости." FontSize="11.5"
                                                Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="17" Margin="0,2,0,0"/>
                                 </StackPanel>
@@ -333,7 +333,7 @@
                                 <TextBlock Text="{Binding GameBoostThresholdText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid Margin="0,6,0,0">
-                                <TextBlock Text="Очистка резервного списка (Standby)" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
+                                <TextBlock Text="Очистка кэша ожидания" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
                                 <TextBlock Text="{Binding PurgeStandbySummaryText}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Border Height="1" Background="#182740" Margin="0,10,0,9"/>
