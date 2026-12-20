@@ -457,6 +457,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string UpdateButtonText => IsCheckingUpdate ? "Проверка..." : "Проверить обновления";
     public string CurrentVersionText => "v" + _updateService.CurrentVersion;
+    public string CurrentVersionLabel => "FrameRAM " + CurrentVersionText;
     private void RaiseSettingsDependents()
     {
         OnPropertyChanged(nameof(ThresholdText));

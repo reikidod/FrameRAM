@@ -304,7 +304,7 @@
                             <Border Height="1" Background="#182740" Margin="0,13,0,11"/>
                             <Grid>
                                 <TextBlock Text="Версия" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
-                                <TextBlock Text="FrameRAM 1.2.5" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{Binding CurrentVersionLabel}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid Margin="0,6,0,0">
                                 <TextBlock Text="Платформа" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>

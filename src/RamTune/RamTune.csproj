@@ -11,8 +11,11 @@
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AssemblyName>FrameRAM</AssemblyName>
     <RootNamespace>RamTune</RootNamespace>
-    <Version>1.2.5</Version>
-    <FileVersion>1.2.5.0</FileVersion>
+    <!-- Version is the single source of truth for UI, assembly metadata and updater. -->
+    <Version>1.2.6</Version>
+    <AssemblyVersion>$(Version)</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
     <AssemblyTitle>FrameRAM</AssemblyTitle>
     <Product>FrameRAM</Product>
     <Company>FrameRAM</Company>
