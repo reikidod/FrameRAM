@@ -11,8 +11,8 @@
         <!-- Header -->
         <Grid Margin="2,4,0,14">
             <StackPanel>
-                    <TextBlock Text="Процессы" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Кто занимает память прямо сейчас. FrameRAM сама защищает системные процессы, игры и активное окно."
+                    <TextBlock Text="Запущенные приложения" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Посмотрите, какие приложения используют оперативную память. Системные компоненты, игры и активное окно защищены."
                            Style="{StaticResource PageSubtitle}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -45,7 +45,7 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="20,0,0,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="7" Height="7" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="Фоновый — можно сократить" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0"/>
+                    <TextBlock Text="Фоновое приложение — можно освободить память" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <Ellipse Width="7" Height="7" Fill="{StaticResource VioletBrush}" VerticalAlignment="Center"/>
@@ -53,7 +53,7 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                     <Ellipse Width="7" Height="7" Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
-                    <TextBlock Text="Защищён" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0"/>
+                    <TextBlock Text="Не трогаем" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0"/>
                 </StackPanel>
             </StackPanel>
 
@@ -81,10 +81,10 @@
                             <ColumnDefinition Width="128"/>
                             <ColumnDefinition Width="134"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="ПРОЦЕСС" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock Grid.Column="1" Text="PID" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock Grid.Column="2" Text="ПАМЯТЬ" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock Grid.Column="3" Text="ТИП" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="ПРИЛОЖЕНИЕ" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Grid.Column="1" Text="ID" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Grid.Column="2" Text="ЗАНИМАЕТ" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Grid.Column="3" Text="СОСТОЯНИЕ" Style="{StaticResource SectionLabel}"/>
                         <TextBlock Grid.Column="4" Text="ДЕЙСТВИЕ" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right"/>
                     </Grid>
                 </Border>
@@ -143,7 +143,7 @@
 
                                 <!-- Action -->
                                 <Grid Grid.Column="4" VerticalAlignment="Center">
-                                    <Button Style="{StaticResource SmallPrimaryButton}" Content="Сократить" HorizontalAlignment="Right" Height="30" Padding="11,0"
+                                    <Button Style="{StaticResource SmallPrimaryButton}" Content="Освободить память" HorizontalAlignment="Right" Height="30" Padding="11,0"
                                             Visibility="{Binding CanTrim, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding DataContext.TrimProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}"/>

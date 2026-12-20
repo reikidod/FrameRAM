@@ -50,7 +50,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconOverview}" Width="17" Height="17" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Обзор памяти" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Главная" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}"
@@ -75,7 +75,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconProcesses}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Процессы" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Приложения" Margin="12,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </RadioButton>
 
@@ -97,7 +97,7 @@
                             <Grid>
                                 <StackPanel Orientation="Horizontal">
                                     <Ellipse Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Автооптимизация" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                                    <TextBlock Text="Автоматический режим" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" Margin="8,0,0,0"/>
                                 </StackPanel>
                                 <TextBlock Text="{Binding AutopilotStatusText}" Foreground="{Binding AutopilotStatusBrush}" FontSize="11.5"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
@@ -105,7 +105,7 @@
                             <TextBlock Text="{Binding AutopilotMiniSummary}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,6,0,0"/>
                             <Border Height="1" Background="#20313B" Margin="0,11,0,10"/>
                             <Grid>
-                                <TextBlock Text="Освобождено за сессию" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
+                                <TextBlock Text="Освобождено за время работы" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5"/>
                                 <TextBlock Text="{Binding SessionFreedText}" Foreground="{StaticResource MintBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <TextBlock Text="{Binding SessionSummaryText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0"
@@ -114,7 +114,7 @@
                                 <Border Background="#17342F" CornerRadius="6" Padding="6,2">
                                     <TextBlock Text="{Binding CurrentVersionText}" FontSize="10" FontWeight="SemiBold" Foreground="#83E2C2"/>
                                 </Border>
-                                <TextBlock Text="права администратора" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
+                                <TextBlock Text="расширенный доступ Windows" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
                                            Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                         </StackPanel>
