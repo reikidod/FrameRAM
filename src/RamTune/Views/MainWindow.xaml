@@ -23,7 +23,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================= Sidebar ================= -->
-            <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" BorderBrush="#111B2C" BorderThickness="0,0,1,0">
+            <Border Grid.Column="0" Width="252" HorizontalAlignment="Left" Background="{StaticResource SidebarBrush}" BorderBrush="#111B2C" BorderThickness="0,0,1,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -53,9 +53,9 @@
                         </Grid>
                     </Border>
 
-                    <StackPanel Grid.Row="1" Margin="0,0,0,0">
+                    <StackPanel Grid.Row="1" Margin="0" HorizontalAlignment="Stretch">
                         <TextBlock Text="РАБОЧАЯ ОБЛАСТЬ" Style="{StaticResource SectionLabel}" Margin="26,4,0,10"/>
-                        <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}"
+                        <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                      Command="{Binding NavigateCommand}" CommandParameter="Overview" IsChecked="True">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -68,7 +68,7 @@
                                            TextTrimming="CharacterEllipsis"/>
                             </Grid>
                         </RadioButton>
-                        <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}"
+                        <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                      Command="{Binding NavigateCommand}" CommandParameter="Games">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -85,7 +85,7 @@
                                 </Border>
                             </Grid>
                         </RadioButton>
-                        <RadioButton x:Name="NavProcesses" Style="{StaticResource NavItem}"
+                        <RadioButton x:Name="NavProcesses" Style="{StaticResource NavItem}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                      Command="{Binding NavigateCommand}" CommandParameter="Processes">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -101,7 +101,7 @@
 
                         <Border Height="1" Background="#1D2B36" Margin="24,16,24,14"/>
                         <TextBlock Text="ПРИЛОЖЕНИЕ" Style="{StaticResource SectionLabel}" Margin="26,0,0,10"/>
-                        <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}"
+                        <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                      Command="{Binding NavigateCommand}" CommandParameter="Settings">
                             <Grid>
                                 <Grid.ColumnDefinitions>
