@@ -47,11 +47,16 @@
                         <TextBlock Text="НАВИГАЦИЯ" Style="{StaticResource SectionLabel}" Margin="28,8,0,8"/>
                         <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}"
                                      Command="{Binding NavigateCommand}" CommandParameter="Overview" IsChecked="True">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconOverview}" Width="17" Height="17" Stretch="Uniform"
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="{StaticResource IconOverview}" Width="17" Height="17" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Главная" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
+                                <TextBlock Grid.Column="1" Text="Главная" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </RadioButton>
                         <RadioButton x:Name="NavGames" Style="{StaticResource NavItem}"
                                      Command="{Binding NavigateCommand}" CommandParameter="Games">
@@ -61,7 +66,7 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Path Data="{StaticResource IconGame}" Width="18" Height="18" Stretch="Uniform"
+                                <Path Grid.Column="0" Data="{StaticResource IconGame}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Grid.Column="1" Text="Игры" Margin="12,0,0,0" VerticalAlignment="Center"/>
                                 <Border Grid.Column="2" Background="#16372E" CornerRadius="8" Padding="7,1" VerticalAlignment="Center"
@@ -72,21 +77,31 @@
                         </RadioButton>
                         <RadioButton x:Name="NavProcesses" Style="{StaticResource NavItem}"
                                      Command="{Binding NavigateCommand}" CommandParameter="Processes">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconProcesses}" Width="18" Height="18" Stretch="Uniform"
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="{StaticResource IconProcesses}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Приложения" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
+                                <TextBlock Grid.Column="1" Text="Приложения" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </RadioButton>
 
                         <TextBlock Text="СИСТЕМА" Style="{StaticResource SectionLabel}" Margin="28,22,0,8"/>
                         <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}"
                                      Command="{Binding NavigateCommand}" CommandParameter="Settings">
-                            <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconSettings}" Width="18" Height="18" Stretch="Uniform"
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Grid.Column="0" Data="{StaticResource IconSettings}" Width="18" Height="18" Stretch="Uniform"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
-                                <TextBlock Text="Настройки" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                            </StackPanel>
+                                <TextBlock Grid.Column="1" Text="Настройки" Margin="12,0,0,0" VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Grid>
                         </RadioButton>
                     </StackPanel>
 
@@ -168,8 +183,9 @@
                             </StackPanel>
                         </Border>
                         <Button Style="{StaticResource WindowButton}" Click="Minimize_Click" ToolTip="Свернуть">
-                            <Path Data="{StaticResource IconMinimize}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  Width="14" Height="14" Stretch="Uniform"/>
+                            <TextBlock Text="—" FontFamily="Segoe UI" FontSize="18" FontWeight="Medium"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-5,0,0"/>
                         </Button>
                         <Button Style="{StaticResource WindowButton}" Click="Maximize_Click" ToolTip="Развернуть">
                             <Path x:Name="MaximizeIcon" Data="{StaticResource IconMaximize}"
@@ -177,8 +193,9 @@
                                   Width="12" Height="12" Stretch="Uniform"/>
                         </Button>
                         <Button Style="{StaticResource CloseWindowButton}" Click="Close_Click" ToolTip="Закрыть">
-                            <Path Data="{StaticResource IconClose}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                  Width="13" Height="13" Stretch="Uniform"/>
+                            <TextBlock Text="×" FontFamily="Segoe UI" FontSize="22" FontWeight="Light"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-2,0,0"/>
                         </Button>
                     </StackPanel>
                 </Grid>
