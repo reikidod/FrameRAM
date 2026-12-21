@@ -1263,8 +1263,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             string promptTitle = result.RepairRequired ? "Восстановление FrameRAM" : "Доступно обновление FrameRAM";
             string promptBody = result.RepairRequired
-                ? $"Контрольная сумма установленного FrameRAM {result.CurrentVersion} отличается от оригинала.\\n\\nПредлагается скачать чистую копию из GitHub Releases и восстановить приложение.\\n\\nПродолжить?"
-                : $"Доступна новая версия FrameRAM: {result.LatestVersion}.\\nТекущая версия: {result.CurrentVersion}.\\n\\nФайл будет проверен по SHA-256 до установки.\\nПриложение перезапустится после подтверждения.\\n\\nУстановить обновление?";
+                ? $"Контрольная сумма установленного FrameRAM {result.CurrentVersion} отличается от оригинала.\n\nПредлагается скачать чистую копию из GitHub Releases и восстановить приложение.\n\nПродолжить?"
+                : $"Доступна новая версия FrameRAM: {result.LatestVersion}.\nТекущая версия: {result.CurrentVersion}.\n\nФайл будет проверен по SHA-256 до установки.\nПриложение перезапустится после подтверждения.\n\nУстановить обновление?";
             var confirmation = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
                 System.Windows.MessageBox.Show(
                     promptBody,
