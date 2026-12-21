@@ -13,6 +13,10 @@
     <Geometry x:Key="IconMinimize">M6 18h12v-2H6z</Geometry>
     <Geometry x:Key="IconMaximize">M6 6h12v12H6z</Geometry>
     <Geometry x:Key="IconRestore">M8 8h9v9H8V8zm2 2v5h5v-5h-5zM5 5h9v2H7v7H5V5z</Geometry>
+    <Geometry x:Key="WindowMinimize">M3,6 L21,6</Geometry>
+    <Geometry x:Key="WindowMaximize">M5,4.5 H19 V19.5 H5 Z</Geometry>
+    <Geometry x:Key="WindowRestore">M8,4.5 H19 V16.5 H8 Z M5,7.5 V19.5 H16</Geometry>
+    <Geometry x:Key="WindowClose">M5,5 L19,19 M19,5 L5,19</Geometry>
     <Geometry x:Key="IconPlay">M8 5v14l11-7z</Geometry>
     <Geometry x:Key="IconCheck">M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z</Geometry>
     <Geometry x:Key="IconLock">M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z</Geometry>
