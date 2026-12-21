@@ -48,7 +48,7 @@
                                 <TextBlock Text="FrameRAM" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
                                            FontFamily="Segoe UI Variable Display, Segoe UI"/>
                                 <TextBlock Text="MEMORY CONTROL" FontSize="9.5" FontWeight="SemiBold"
-                                           Foreground="{StaticResource MintBrush}" Margin="1,3,0,0" CharacterSpacing="120"/>
+                                           Foreground="{StaticResource MintBrush}" Margin="1,3,0,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
