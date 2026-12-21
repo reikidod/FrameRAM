@@ -115,7 +115,8 @@ public partial class MainWindow : Window
         bool maximized = WindowState == WindowState.Maximized;
         RootBorder.BorderThickness = maximized ? new Thickness(0) : new Thickness(1);
         RootBorder.Padding = maximized ? new Thickness(7) : new Thickness(0);
-        MaximizeIcon.Data = (Geometry)FindResource(maximized ? "IconRestore" : "IconMaximize");
+        MaximizeIcon.Data = (Geometry)FindResource(maximized ? "WindowRestore" : "WindowMaximize");
+        MaximizeIcon.ToolTip = maximized ? "Восстановить" : "Развернуть";
     }
 
     public void ShowAndActivate()
