@@ -370,48 +370,45 @@
     <!-- ============ Navigation item ============ -->
     <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Height" Value="48"/>
+        <Setter Property="MinHeight" Value="48"/>
         <Setter Property="Margin" Value="12,3"/>
-        <Setter Property="Padding" Value="13,0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}"/>
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
-        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="GroupName" Value="Nav"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="Bd" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
-                            CornerRadius="12" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
-                        <Grid ClipToBounds="True">
-                            <Border x:Name="HoverSurface" Background="#17232D" CornerRadius="11" Opacity="0"/>
-                            <Border x:Name="ActiveSurface" Background="{StaticResource SidebarActiveBrush}"
-                                    BorderBrush="#285B4B" BorderThickness="1" CornerRadius="11" Opacity="0"/>
-                            <Rectangle x:Name="Indicator" Width="3" Height="24" RadiusX="1.5" RadiusY="1.5"
-                                       Fill="{StaticResource AccentGradient}" HorizontalAlignment="Left" Margin="-14,0,0,0"
-                                       Opacity="0"/>
-                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"
-                                              RecognizesAccessKey="False"/>
-                        </Grid>
-                    </Border>
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="HoverSurface" Background="#17232D" CornerRadius="11" Opacity="0"/>
+                        <Border x:Name="ActiveSurface" Background="{StaticResource SidebarActiveBrush}"
+                                BorderBrush="#285B4B" BorderThickness="1" CornerRadius="11" Opacity="0"/>
+                        <Border x:Name="Indicator" Width="3" Height="22" CornerRadius="2"
+                                Background="{StaticResource AccentGradient}" HorizontalAlignment="Left"
+                                VerticalAlignment="Center" Margin="0" Opacity="0"/>
+                        <ContentPresenter Margin="15,0,12,0" HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="HoverSurface" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.14"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverSurface" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="HoverSurface" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.16"/>
+                                        <DoubleAnimation Storyboard.TargetName="HoverSurface" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
@@ -421,20 +418,16 @@
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ActiveSurface" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.18"/>
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
-                                                         To="1" Duration="0:0:0.20"/>
+                                        <DoubleAnimation Storyboard.TargetName="ActiveSurface" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.20"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.EnterActions>
                             <Trigger.ExitActions>
                                 <BeginStoryboard>
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="ActiveSurface" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.15"/>
-                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity"
-                                                         To="0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="ActiveSurface" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                                        <DoubleAnimation Storyboard.TargetName="Indicator" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/>
                                     </Storyboard>
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
