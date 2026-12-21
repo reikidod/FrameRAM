@@ -17,7 +17,8 @@ public sealed record UpdateCheckResult(
     string? LatestVersion,
     string? DownloadUrl,
     string? Sha256,
-    string Message);
+    string Message,
+    bool RepairRequired = false);
 
 public sealed class UpdateService
 {
@@ -95,24 +96,46 @@ public sealed class UpdateService
                 }
             }
 
-            bool update = CompareVersions(current, latest) < 0;
-            if (!update)
-                return new UpdateCheckResult(false, current, latest, download, sha256, $"Установлена актуальная версия {current}.");
+            int versionComparison = CompareVersions(current, latest);
+            if (versionComparison > 0)
+                return new UpdateCheckResult(false, current, latest, download, sha256,
+                    $"Установлена версия {current}, она новее последнего опубликованного релиза {latest}. Откат не выполняется.");
 
             if (string.IsNullOrWhiteSpace(download))
-                return new UpdateCheckResult(true, current, latest, null, null, $"Версия {latest} опубликована, но FrameRAM.exe отсутствует в релизе.");
+                return new UpdateCheckResult(versionComparison < 0, current, latest, null, null,
+                    $"Версия {latest} опубликована, но FrameRAM.exe отсутствует в релизе.");
 
             if (!Uri.TryCreate(download, UriKind.Absolute, out var assetUri) ||
                 assetUri.Scheme != Uri.UriSchemeHttps ||
                 !string.Equals(assetUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
                 !assetUri.AbsolutePath.Contains("/releases/download/", StringComparison.OrdinalIgnoreCase))
-                return new UpdateCheckResult(true, current, latest, null, null, "Ссылка на файл обновления не прошла проверку безопасности.");
+                return new UpdateCheckResult(versionComparison < 0, current, latest, null, null,
+                    "Ссылка на файл обновления не прошла проверку безопасности.");
 
             if (string.IsNullOrWhiteSpace(sha256) || !Regex.IsMatch(sha256, "^[0-9a-fA-F]{64}$"))
-                return new UpdateCheckResult(true, current, latest, null, null, "GitHub не предоставил SHA-256 файла. Автоматическая установка отменена.");
+                return new UpdateCheckResult(versionComparison < 0, current, latest, null, null,
+                    "GitHub не предоставил SHA-256 файла. Автоматическая установка отменена.");
 
-            return new UpdateCheckResult(true, current, latest, download, sha256,
-                $"Доступно обновление {latest}. Оно будет установлено автоматически.");
+            if (versionComparison < 0)
+                return new UpdateCheckResult(true, current, latest, download, sha256,
+                    $"Доступно обновление {latest}. SHA-256 файла релиза получен.");
+
+            // При совпадении версий проверяем, что запущенный EXE побайтно соответствует релизу.
+            var executablePath = Environment.ProcessPath;
+            if (string.IsNullOrWhiteSpace(executablePath) || !File.Exists(executablePath))
+                return new UpdateCheckResult(false, current, latest, null, null,
+                    "Версия актуальна, но путь к запущенному EXE недоступен — целостность не проверена.");
+
+            await using var executableStream = new FileStream(executablePath, FileMode.Open, FileAccess.Read,
+                FileShare.Read | FileShare.Delete, 128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+            var localHash = Convert.ToHexString(await SHA256.HashDataAsync(executableStream, timeout.Token).ConfigureAwait(false));
+            if (!CryptographicOperations.FixedTimeEquals(Convert.FromHexString(localHash), Convert.FromHexString(sha256)))
+                return new UpdateCheckResult(true, current, latest, download, sha256,
+                    $"Контрольная сумма FrameRAM {current} не совпадает с опубликованной. Предлагается восстановить оригинальный файл.",
+                    RepairRequired: true);
+
+            return new UpdateCheckResult(false, current, latest, download, sha256,
+                $"FrameRAM {current} актуален. SHA-256 совпадает, целостность подтверждена.");
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

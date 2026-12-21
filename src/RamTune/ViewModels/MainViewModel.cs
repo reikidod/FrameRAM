@@ -1261,9 +1261,37 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            if (!silent)
-                AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Найдено обновление {result.LatestVersion}. Загрузка..." });
-            UpdateStatusText = silent ? "Обновление загружается в фоне..." : $"Загрузка обновления {result.LatestVersion}...";
+            string promptTitle = result.RepairRequired ? "Восстановление FrameRAM" : "Доступно обновление FrameRAM";
+            string promptBody = result.RepairRequired
+                ? $"Контрольная сумма установленного FrameRAM {result.CurrentVersion} отличается от оригинала.\\n\\nПредлагается скачать чистую копию из GitHub Releases и восстановить приложение.\\n\\nПродолжить?"
+                : $"Доступна новая версия FrameRAM: {result.LatestVersion}.\\nТекущая версия: {result.CurrentVersion}.\\n\\nФайл будет проверен по SHA-256 до установки.\\nПриложение перезапустится после подтверждения.\\n\\nУстановить обновление?";
+            var confirmation = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                System.Windows.MessageBox.Show(
+                    promptBody,
+                    promptTitle,
+                    System.Windows.MessageBoxButton.YesNo,
+                    result.RepairRequired ? System.Windows.MessageBoxImage.Warning : System.Windows.MessageBoxImage.Information,
+                    System.Windows.MessageBoxResult.No));
+
+            if (confirmation != System.Windows.MessageBoxResult.Yes)
+            {
+                UpdateStatusText = result.RepairRequired
+                    ? "Восстановление отложено пользователем."
+                    : $"Обновление до {result.LatestVersion} отложено.";
+                AddLog(new LogEntry { Kind = LogKind.Info, Message = UpdateStatusText });
+                return;
+            }
+
+            AddLog(new LogEntry
+            {
+                Kind = LogKind.Info,
+                Message = result.RepairRequired
+                    ? $"Подтверждено восстановление FrameRAM {result.CurrentVersion}. Загрузка оригинального файла..."
+                    : $"Подтверждено обновление до FrameRAM {result.LatestVersion}. Загрузка..."
+            });
+            UpdateStatusText = result.RepairRequired
+                ? "Загрузка проверенной копии для восстановления..."
+                : $"Загрузка обновления {result.LatestVersion}...";
             var apply = await _updateService.DownloadAndApplyAsync(result, _cts.Token);
             UpdateStatusText = apply.Message;
 
