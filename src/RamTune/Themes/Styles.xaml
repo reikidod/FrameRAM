@@ -392,7 +392,6 @@
                                        Fill="{StaticResource AccentGradient}" HorizontalAlignment="Left" Margin="-14,0,0,0"
                                        Opacity="0"/>
                             <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"
-                                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
                                               RecognizesAccessKey="False"/>
                         </Grid>
                     </Border>
