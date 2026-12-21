@@ -12,11 +12,12 @@
         TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType">
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0"
-                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+                            CornerRadius="12" UseAeroCaptionButtons="False"/>
     </shell:WindowChrome.WindowChrome>
 
-    <Border x:Name="RootBorder" Background="{StaticResource BgBrush}" BorderBrush="#263944" BorderThickness="1">
-        <Grid>
+    <Border x:Name="RootBorder" Background="{StaticResource BgBrush}" BorderBrush="#354B59"
+            BorderThickness="1" CornerRadius="12" ClipToBounds="True">
+        <Grid ClipToBounds="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="252"/>
                 <ColumnDefinition Width="*"/>
@@ -172,7 +173,17 @@
                 </Grid.RowDefinitions>
 
                 <!-- Title bar strip -->
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0" Background="#0D1721">
+                    <Border VerticalAlignment="Bottom" Height="1" Background="#263B49"/>
+                    <Border VerticalAlignment="Top" Height="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#1C3440" Offset="0"/>
+                                <GradientStop Color="#3B806D" Offset="0.48"/>
+                                <GradientStop Color="#1C3440" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="28,0,0,0">
                         <TextBlock Text="FrameRAM" Foreground="{StaticResource TextMutedBrush}" FontSize="12"/>
                         <Path Data="{StaticResource IconChevronRight}" Fill="{StaticResource TextMutedBrush}" Width="11" Height="11"
@@ -264,6 +275,8 @@
                     </StackPanel>
                 </Border>
             </Grid>
+            <Border IsHitTestVisible="False" CornerRadius="11" BorderThickness="1"
+                    BorderBrush="#172B39" Opacity="0.72"/>
         </Grid>
     </Border>
 </Window>
