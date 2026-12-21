@@ -277,6 +277,28 @@
             </Grid>
             <Border IsHitTestVisible="False" CornerRadius="11" BorderThickness="1"
                     BorderBrush="#172B39" Opacity="0.72"/>
+            <!-- Subtle centered bottom frame accent -->
+            <Border IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                    Width="500" Height="5" Margin="0,0,0,0" CornerRadius="3" Opacity="0.22">
+                <Border.Background>
+                    <SolidColorBrush Color="#55B99A"/>
+                </Border.Background>
+                <Border.Effect>
+                    <BlurEffect Radius="9" KernelType="Gaussian"/>
+                </Border.Effect>
+            </Border>
+            <Border IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                    Width="390" Height="1.5" Margin="0,0,0,1" CornerRadius="1" Opacity="0.72">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#003B806D" Offset="0"/>
+                        <GradientStop Color="#8A6BCBB0" Offset="0.18"/>
+                        <GradientStop Color="#B36BCBB0" Offset="0.5"/>
+                        <GradientStop Color="#8A6BCBB0" Offset="0.82"/>
+                        <GradientStop Color="#003B806D" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
         </Grid>
     </Border>
 </Window>
