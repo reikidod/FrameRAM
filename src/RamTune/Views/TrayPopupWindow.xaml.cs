@@ -3,8 +3,8 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using RamTune.ViewModels;
+using RamTune.UI;
 
 namespace RamTune.Views;
 
@@ -77,18 +77,7 @@ public partial class TrayPopupWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        RootCard.Opacity = 0;
-        RootCard.RenderTransform = new TranslateTransform(0, 7);
-        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(125))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        var slide = new DoubleAnimation(7, 0, TimeSpan.FromMilliseconds(155))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        RootCard.BeginAnimation(OpacityProperty, fade);
-        ((TranslateTransform)RootCard.RenderTransform).BeginAnimation(TranslateTransform.YProperty, slide);
+        Motion.RevealElement(RootCard, durationMilliseconds: 170, offsetY: 7, startScale: 0.99);
     }
 
     private void Window_Deactivated(object? sender, EventArgs e) => CloseFlyout();

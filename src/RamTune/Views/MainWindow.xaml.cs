@@ -7,6 +7,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using RamTune.Services;
 using RamTune.ViewModels;
+using RamTune.UI;
 
 namespace RamTune.Views;
 
@@ -54,7 +55,8 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         UpdateNavSelection(ViewModel.CurrentPage);
-        AnimatePage(OverviewPage);
+        Motion.RevealWindow(this, RootBorder, durationMilliseconds: 260, offsetY: 8, startScale: 0.988);
+        Motion.RevealElement(OverviewPage, durationMilliseconds: 230, offsetY: 8, startScale: 0.992);
     }
 
     private void OnPageChangeRequested(AppPage page)
@@ -71,7 +73,7 @@ public partial class MainWindow : Window
             AppPage.Processes => ProcessesPage,
             _ => SettingsPage
         };
-        AnimatePage(active);
+        Motion.RevealElement(active, durationMilliseconds: 220, offsetY: 9, startScale: 0.992);
         UpdateNavSelection(page);
     }
 
@@ -81,22 +83,6 @@ public partial class MainWindow : Window
         NavGames.IsChecked = page == AppPage.Games;
         NavProcesses.IsChecked = page == AppPage.Processes;
         NavSettings.IsChecked = page == AppPage.Settings;
-    }
-
-    private static void AnimatePage(FrameworkElement page)
-    {
-        var translate = new TranslateTransform(0, 10);
-        page.RenderTransform = translate;
-        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        var slide = new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(260))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        };
-        page.BeginAnimation(OpacityProperty, fade);
-        translate.BeginAnimation(TranslateTransform.YProperty, slide);
     }
 
     private async void OnExtremeModeConfigurationRequested()

@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using RamTune.Services;
+using RamTune.UI;
 
 namespace RamTune.Views;
 
@@ -88,6 +89,8 @@ public partial class ExtremeModeWindow : Window, INotifyPropertyChanged
         bool closeExplorerWindows)
     {
         InitializeComponent();
+        Loaded += (_, _) => Motion.RevealWindow(this, DialogSurface,
+            durationMilliseconds: 240, offsetY: 10, startScale: 0.986);
 
         var keep = new HashSet<string>(
             keepProcessNames.Select(Normalize).Where(x => x.Length > 0),

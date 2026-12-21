@@ -4,7 +4,7 @@
         Title="Экстремальный режим" Width="650" Height="760" MinWidth="560" MinHeight="620"
         WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="CanResize"
         Background="#0B1118" Foreground="#F3F7FD" ShowInTaskbar="False">
-    <Border BorderBrush="#65506A60" BorderThickness="1" CornerRadius="18" Background="#121B24" Padding="22">
+    <Border x:Name="DialogSurface" BorderBrush="#65506A60" BorderThickness="1" CornerRadius="18" Background="#121B24" Padding="22">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
