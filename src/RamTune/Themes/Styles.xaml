@@ -375,6 +375,9 @@
         <Setter Property="FontSize" Value="13.5"/>
         <Setter Property="FontWeight" Value="Medium"/>
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Focusable" Value="False"/>
         <Setter Property="GroupName" Value="Nav"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -388,7 +391,9 @@
                             <Rectangle x:Name="Indicator" Width="3" Height="22" RadiusX="1.5" RadiusY="1.5"
                                        Fill="{StaticResource AccentGradient}" HorizontalAlignment="Left" Margin="-14,0,0,0"
                                        Opacity="0"/>
-                            <ContentPresenter VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center"
+                                              RecognizesAccessKey="False"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
