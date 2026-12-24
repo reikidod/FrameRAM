@@ -119,9 +119,30 @@ public static class SystemInfoService
         return sb.ToString(0, len);
     }
 
+    private static HashSet<int> GetVisibleWindowProcessIds()
+    {
+        var processIds = new HashSet<int>();
+        try
+        {
+            NativeMethods.EnumWindows((hWnd, _) =>
+            {
+                if (!NativeMethods.IsWindowVisible(hWnd)) return true;
+                NativeMethods.GetWindowThreadProcessId(hWnd, out uint pid);
+                if (pid > 0) processIds.Add((int)pid);
+                return true;
+            }, IntPtr.Zero);
+        }
+        catch
+        {
+            // При сбое перечисления окон классификация продолжится без оконных признаков.
+        }
+        return processIds;
+    }
+
     public static List<RawProcess> EnumerateProcesses()
     {
         var list = new List<RawProcess>(256);
+        var visibleWindowPids = GetVisibleWindowProcessIds();
         Process[] processes;
         try
         {
@@ -167,8 +188,7 @@ public static class SystemInfoService
                 long ws = 0, priv = 0;
                 try { ws = p.WorkingSet64; } catch { }
                 try { priv = p.PrivateMemorySize64; } catch { }
-                bool hasWindow = false;
-                try { hasWindow = p.MainWindowHandle != IntPtr.Zero; } catch { }
+                bool hasWindow = visibleWindowPids.Contains(pid);
                 list.Add(new RawProcess(pid, name, name + ".exe", path, Math.Max(0, ws), Math.Max(0, priv), hasWindow));
             }
             catch
