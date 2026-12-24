@@ -12,6 +12,10 @@ public readonly record struct TrimOutcome(bool Success, long BeforeBytes, long A
 
 public static class SystemInfoService
 {
+    private static readonly object ProcessPathCacheLock = new();
+    private static readonly Dictionary<int, (long StartTimeTicks, string? Path)> ProcessPathCache = new();
+    private static readonly string WindowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
+
     public static void EnableRequiredPrivileges()
     {
         TryEnablePrivilege("SeDebugPrivilege");
@@ -134,7 +138,32 @@ public static class SystemInfoService
             {
                 int pid = p.Id;
                 string name = p.ProcessName;
-                string? path = TryGetProcessPath(pid);
+                long startTimeTicks = 0;
+                try { startTimeTicks = p.StartTime.ToUniversalTime().Ticks; } catch { }
+
+                string? path = null;
+                bool pathCached = false;
+                if (startTimeTicks > 0)
+                {
+                    lock (ProcessPathCacheLock)
+                    {
+                        if (ProcessPathCache.TryGetValue(pid, out var cached) && cached.StartTimeTicks == startTimeTicks)
+                        {
+                            path = cached.Path;
+                            pathCached = true;
+                        }
+                    }
+                }
+                if (!pathCached)
+                {
+                    path = TryGetProcessPath(pid);
+                    if (startTimeTicks > 0)
+                    {
+                        lock (ProcessPathCacheLock)
+                            ProcessPathCache[pid] = (startTimeTicks, path);
+                    }
+                }
+
                 long ws = 0, priv = 0;
                 try { ws = p.WorkingSet64; } catch { }
                 try { priv = p.PrivateMemorySize64; } catch { }
@@ -150,6 +179,14 @@ public static class SystemInfoService
             {
                 p.Dispose();
             }
+        }
+
+        // Ограничиваем долгоживущий кэш и удаляем PID, которых больше нет в текущем снимке.
+        lock (ProcessPathCacheLock)
+        {
+            var activePids = new HashSet<int>(list.Select(p => p.Pid));
+            foreach (var stalePid in ProcessPathCache.Keys.Where(pid => !activePids.Contains(pid)).ToArray())
+                ProcessPathCache.Remove(stalePid);
         }
 
         return list;
