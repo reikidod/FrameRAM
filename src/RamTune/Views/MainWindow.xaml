@@ -54,7 +54,10 @@
                         </Grid>
                     </Border>
 
-                    <StackPanel Grid.Row="1" Margin="0" HorizontalAlignment="Stretch">
+                    <ScrollViewer Grid.Row="1" Margin="0" VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled" CanContentScroll="True"
+                                  Focusable="False">
+                    <StackPanel Margin="0" HorizontalAlignment="Stretch">
                         <TextBlock Text="РАБОЧАЯ ОБЛАСТЬ" Style="{StaticResource SectionLabel}" Margin="26,4,0,10"/>
                         <RadioButton x:Name="NavOverview" Style="{StaticResource NavItem}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
                                      Command="{Binding NavigateCommand}" CommandParameter="Overview" IsChecked="True">
@@ -116,47 +119,44 @@
                             </Grid>
                         </RadioButton>
                     </StackPanel>
+                    </ScrollViewer>
 
                     <!-- Memory optimization status card -->
-                    <Border Grid.Row="2" Margin="14,0,14,14" CornerRadius="16" Background="#0D1626"
+                    <Border Grid.Row="2" Margin="14,0,14,18" CornerRadius="16" Background="#0D1626"
                             BorderBrush="#1B2B44" BorderThickness="1" Padding="15,13,15,13">
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Grid.Column="0" Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}"
                                          VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="Автоматический режим"
                                            Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"
                                            Margin="8,0,0,0" MinWidth="0" TextTrimming="CharacterEllipsis"/>
-                            </Grid>
-                            <Grid Margin="0,5,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{Binding AutopilotMiniSummary}"
-                                           Foreground="{StaticResource TextMutedBrush}" FontSize="11"
-                                           MinWidth="0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                                <TextBlock Grid.Column="1" Text="{Binding AutopilotStatusText}"
-                                           Foreground="{Binding AutopilotStatusBrush}" FontSize="11"
-                                           Margin="8,0,0,0" HorizontalAlignment="Right"
+                                <TextBlock Grid.Column="2" Text="{Binding AutopilotStatusText}"
+                                           Foreground="{Binding AutopilotStatusBrush}" FontSize="10.5"
+                                           Margin="6,0,0,0" HorizontalAlignment="Right"
                                            VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </Grid>
+                            <TextBlock Margin="16,4,0,0" Text="{Binding AutopilotMiniSummary}"
+                                       Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
+                                       MinWidth="0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                       ToolTip="{Binding AutopilotMiniSummary}"/>
                             <Border Height="1" Background="#20313B" Margin="0,11,0,10"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Освобождено за время работы" Foreground="{StaticResource TextSecondaryBrush}"
+                                <TextBlock Grid.Column="0" Text="Освобождено за сеанс" ToolTip="Освобождено за время работы приложения" Foreground="{StaticResource TextSecondaryBrush}"
                                            FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
                                 <TextBlock Grid.Column="1" Text="{Binding SessionFreedText}" Foreground="{StaticResource MintBrush}"
                                            FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
-                            <TextBlock Text="{Binding SessionSummaryText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0"
+                            <TextBlock Text="{Binding SessionSummaryText}" ToolTip="{Binding SessionSummaryText}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,4,0,0"
                                        TextTrimming="CharacterEllipsis"/>
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
@@ -166,7 +166,7 @@
                                 <Border Grid.Column="0" Background="#17342F" CornerRadius="6" Padding="6,2" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding CurrentVersionText}" FontSize="10" FontWeight="SemiBold" Foreground="#83E2C2"/>
                                 </Border>
-                                <TextBlock Grid.Column="1" Text="расширенный доступ Windows" Foreground="{StaticResource TextMutedBrush}"
+                                <TextBlock Grid.Column="1" Text="расширенный доступ Windows" ToolTip="Расширенный доступ Windows" Foreground="{StaticResource TextMutedBrush}"
                                            FontSize="10.5" Margin="8,0,0,0" VerticalAlignment="Center"
                                            TextTrimming="CharacterEllipsis"/>
                             </Grid>
