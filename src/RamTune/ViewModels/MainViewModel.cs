@@ -1116,7 +1116,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             var nowUtc = DateTime.UtcNow;
-            int fullRefreshSeconds = CurrentPage == AppPage.Processes ? 5 : AutopilotEnabled ? 15 : 30;
+            int fullRefreshSeconds = CurrentPage == AppPage.Processes ? 5 : AutopilotEnabled ? Math.Clamp(CheckIntervalSeconds, 5, 60) : 30;
             bool fullRefreshDue = _forceFullRefresh ||
                 _lastFullEvaluationUtc == DateTime.MinValue ||
                 (nowUtc - _lastFullEvaluationUtc).TotalSeconds >= fullRefreshSeconds;
