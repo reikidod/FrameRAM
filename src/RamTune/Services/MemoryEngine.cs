@@ -27,6 +27,8 @@ public sealed class MemoryEngine
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Dictionary<string, string> _friendlyNameCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, (string Exe, DateTime AtUtc, long WorkingSetBytes)> _lastTrimByPid = new();
+    private EngineOptions? _cachedMapOptions;
+    private Dictionary<string, GameDefinition>? _cachedExecutableMap;
 
     private ActiveGameInfo? _activeGame;
     private DateTime _lastAutoOptimizeAt = DateTime.MinValue;
@@ -62,6 +64,16 @@ public sealed class MemoryEngine
         }
     }
 
+    private Dictionary<string, GameDefinition> GetExecutableMap(EngineOptions options)
+    {
+        if (ReferenceEquals(_cachedMapOptions, options) && _cachedExecutableMap != null)
+            return _cachedExecutableMap;
+
+        _cachedExecutableMap = ProcessClassifier.BuildExecutableMap(options);
+        _cachedMapOptions = options;
+        return _cachedExecutableMap;
+    }
+
     // ------------------------------------------------------------------ periodic evaluation
 
     private EngineReport EvaluateCore(EngineOptions opt, CancellationToken ct)
@@ -69,7 +81,7 @@ public sealed class MemoryEngine
         var now = DateTime.Now;
         var memory = SystemInfoService.GetMemorySnapshot();
         var raw = SystemInfoService.EnumerateProcesses();
-        var exeMap = ProcessClassifier.BuildExecutableMap(opt);
+        var exeMap = GetExecutableMap(opt);
         int foregroundPid = SystemInfoService.GetForegroundProcessId();
         int selfPid = Environment.ProcessId;
         var ancestors = SystemInfoService.GetAncestorPids(selfPid);
@@ -472,15 +484,23 @@ public sealed class MemoryEngine
         long freed = 0;
         var nowUtc = DateTime.UtcNow;
         bool autoTrigger = trigger == OptimizationTrigger.Autopilot;
+        bool automaticGameBoost = trigger == OptimizationTrigger.GameBoost;
+        bool userRequested = trigger is OptimizationTrigger.Manual or OptimizationTrigger.ManualBoost;
         int autoCooldownSeconds = Math.Max(60, opt.CheckIntervalSeconds * 3);
+        double thresholdGb = active != null ? Math.Max(opt.ThresholdGb, 1.5) : opt.ThresholdGb;
+        long recoveryTargetBytes = (long)(thresholdGb * 1.05 * ByteFormatter.GiB);
+        int maxTrims = autoTrigger ? 2 : automaticGameBoost ? 3 : 5;
+        long currentAvailableBytes = before.AvailableBytes;
 
         foreach (var p in infos.Where(p => p.CanTrim && p.WorkingSetBytes >= minWorkingSetBytes)
                      .OrderByDescending(p => p.WorkingSetBytes))
         {
-            if (ct.IsCancellationRequested) break;
+            if (ct.IsCancellationRequested || trimmed >= maxTrims) break;
 
-            // Автопилот не дёргает один и тот же процесс слишком часто.
-            // После cooldown повторная разгрузка имеет смысл только если рабочий набор заметно вырос обратно.
+            // Автоматическая разгрузка прекращается сразу после восстановления безопасного запаса памяти.
+            if ((autoTrigger || automaticGameBoost) && currentAvailableBytes >= recoveryTargetBytes)
+                break;
+
             if (autoTrigger && _lastTrimByPid.TryGetValue(p.Pid, out var last) &&
                 last.Exe.Equals(p.ExeName, StringComparison.OrdinalIgnoreCase))
             {
@@ -496,75 +516,50 @@ public sealed class MemoryEngine
 
             long beforeWs = p.WorkingSetBytes;
             var outcome = SystemInfoService.TrimProcess(p.Pid, p.ExeName);
-            if (outcome.Success)
-            {
-                trimmed++;
-                freed += outcome.FreedBytes;
-                long afterWs = Math.Max(0, beforeWs - outcome.FreedBytes);
-                RememberTrim(p.Pid, p.ExeName, nowUtc, afterWs);
-            }
+            if (!outcome.Success) continue;
+
+            trimmed++;
+            freed += outcome.FreedBytes;
+            long afterWs = Math.Max(0, beforeWs - outcome.FreedBytes);
+            RememberTrim(p.Pid, p.ExeName, nowUtc, afterWs);
+
+            if (autoTrigger || automaticGameBoost)
+                currentAvailableBytes = SystemInfoService.GetMemorySnapshot().AvailableBytes;
         }
 
-        bool purgeAttempted = opt.PurgeStandby;
+        bool purgeAttempted = false;
         int purgeStatus = 0;
         bool purged = false;
         var purgeScope = StandbyPurgeScope.None;
-        if (purgeAttempted)
+
+        // Автоматический режим никогда не очищает весь standby list.
+        // Автоматический игровой буст также не трогает системный файловый кэш.
+        if (opt.PurgeStandby && autoTrigger)
         {
-            if (autoTrigger)
-            {
-                double thresholdGb = active != null ? Math.Max(opt.ThresholdGb, 1.5) : opt.ThresholdGb;
-                bool critical = before.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB;
-                bool standbyCooldownPassed = (nowUtc - _lastStandbyPurgeAt).TotalSeconds >= Math.Max(90, opt.CheckIntervalSeconds * 4);
+            bool stillCritical = currentAvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB;
+            bool standbyCooldownPassed = (nowUtc - _lastStandbyPurgeAt).TotalSeconds >=
+                                         Math.Max(90, opt.CheckIntervalSeconds * 4);
 
-                // Периодический автопилот очищает только low-priority standby и не чаще, чем раз в 90с/4 интервала.
-                // Это снижает churn кэша: standby — это переподлежащая, но потенциально полезная память.
-                if (standbyCooldownPassed || critical)
-                {
-                    int lowStatus = SystemInfoService.PurgeLowPriorityStandbyList();
-                    if (lowStatus == 0)
-                    {
-                        purged = true;
-                        purgeStatus = 0;
-                        purgeScope = StandbyPurgeScope.LowPriority;
-                        _lastStandbyPurgeAt = nowUtc;
-                    }
-                    else
-                    {
-                        purgeStatus = lowStatus;
-                    }
-                }
-                else
-                {
-                    purgeAttempted = false;
-                }
-
-                var mid = SystemInfoService.GetMemorySnapshot();
-                if (mid.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB)
-                {
-                    int fullStatus = SystemInfoService.PurgeStandbyList();
-                    if (fullStatus == 0)
-                    {
-                        purged = true;
-                        purgeStatus = 0;
-                        purgeScope = StandbyPurgeScope.Full;
-                        _lastStandbyPurgeAt = nowUtc;
-                        purgeAttempted = true;
-                    }
-                    else if (!purged)
-                    {
-                        purgeStatus = fullStatus;
-                        purgeAttempted = true;
-                    }
-                }
-            }
-            else
+            if (stillCritical && (standbyCooldownPassed || before.AvailableBytes < thresholdGb * 0.5 * ByteFormatter.GiB))
             {
-                purgeStatus = SystemInfoService.PurgeStandbyList();
+                purgeAttempted = true;
+                purgeStatus = SystemInfoService.PurgeLowPriorityStandbyList();
                 purged = purgeStatus == 0;
-                purgeScope = StandbyPurgeScope.Full;
-                if (purged) _lastStandbyPurgeAt = nowUtc;
+                if (purged)
+                {
+                    purgeScope = StandbyPurgeScope.LowPriority;
+                    _lastStandbyPurgeAt = nowUtc;
+                }
             }
+        }
+        else if (opt.PurgeStandby && userRequested)
+        {
+            // Полная очистка доступна только по явному действию пользователя.
+            purgeAttempted = true;
+            purgeStatus = SystemInfoService.PurgeStandbyList();
+            purged = purgeStatus == 0;
+            purgeScope = StandbyPurgeScope.Full;
+            if (purged) _lastStandbyPurgeAt = nowUtc;
         }
 
         var after = SystemInfoService.GetMemorySnapshot();
