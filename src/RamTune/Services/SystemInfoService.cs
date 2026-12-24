@@ -14,7 +14,7 @@ public static class SystemInfoService
 {
     private static readonly object ProcessPathCacheLock = new();
     private static readonly Dictionary<int, (long StartTimeTicks, string? Path)> ProcessPathCache = new();
-    private static readonly string WindowsDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
+    private static DateTime _lastProcessPathCachePruneUtc = DateTime.MinValue;
 
     public static void EnableRequiredPrivileges()
     {
@@ -181,12 +181,17 @@ public static class SystemInfoService
             }
         }
 
-        // Ограничиваем долгоживущий кэш и удаляем PID, которых больше нет в текущем снимке.
-        lock (ProcessPathCacheLock)
+        // Не создаём дополнительный HashSet на каждом опросе: очистка кэша редкая и ограниченная.
+        if (ProcessPathCache.Count > 2048 &&
+            (DateTime.UtcNow - _lastProcessPathCachePruneUtc) > TimeSpan.FromMinutes(5))
         {
-            var activePids = new HashSet<int>(list.Select(p => p.Pid));
-            foreach (var stalePid in ProcessPathCache.Keys.Where(pid => !activePids.Contains(pid)).ToArray())
-                ProcessPathCache.Remove(stalePid);
+            lock (ProcessPathCacheLock)
+            {
+                var activePids = new HashSet<int>(list.Select(p => p.Pid));
+                foreach (var stalePid in ProcessPathCache.Keys.Where(pid => !activePids.Contains(pid)).ToArray())
+                    ProcessPathCache.Remove(stalePid);
+                _lastProcessPathCachePruneUtc = DateTime.UtcNow;
+            }
         }
 
         return list;
