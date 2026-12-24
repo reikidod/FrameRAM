@@ -121,6 +121,7 @@ public partial class MainWindow : Window
 
     public void ShowAndActivate()
     {
+        ViewModel.SetBackgroundMode(false);
         if (!IsVisible) Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
@@ -131,6 +132,7 @@ public partial class MainWindow : Window
 
     public void HideToTray(bool showHint)
     {
+        ViewModel.SetBackgroundMode(true);
         Hide();
         if (showHint && !_trayHintShown && ViewModel.TrayNotificationsEnabled)
         {
@@ -146,6 +148,7 @@ public partial class MainWindow : Window
         WindowState = WindowState.Minimized;
         Show();
         Hide();
+        ViewModel.SetBackgroundMode(true);
         WindowState = WindowState.Normal;
         ShowInTaskbar = true;
     }
