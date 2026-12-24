@@ -174,7 +174,7 @@ public sealed class MemoryEngine
     {
         var memory = SystemInfoService.GetMemorySnapshot();
         var raw = SystemInfoService.EnumerateProcesses();
-        var exeMap = ProcessClassifier.BuildExecutableMap(opt);
+        var exeMap = GetExecutableMap(opt);
         int foregroundPid = SystemInfoService.GetForegroundProcessId();
         int selfPid = Environment.ProcessId;
         var ancestors = SystemInfoService.GetAncestorPids(selfPid);
@@ -199,7 +199,7 @@ public sealed class MemoryEngine
         var now = DateTime.Now;
         var memory = SystemInfoService.GetMemorySnapshot();
         var raw = SystemInfoService.EnumerateProcesses();
-        var exeMap = ProcessClassifier.BuildExecutableMap(opt);
+        var exeMap = GetExecutableMap(opt);
         int foregroundPid = SystemInfoService.GetForegroundProcessId();
         int selfPid = Environment.ProcessId;
         var ancestors = SystemInfoService.GetAncestorPids(selfPid);
@@ -261,7 +261,7 @@ public sealed class MemoryEngine
         var now = DateTime.Now;
         var memory = SystemInfoService.GetMemorySnapshot();
         var raw = SystemInfoService.EnumerateProcesses();
-        var exeMap = ProcessClassifier.BuildExecutableMap(opt);
+        var exeMap = GetExecutableMap(opt);
         int foregroundPid = SystemInfoService.GetForegroundProcessId();
         int selfPid = Environment.ProcessId;
         var ancestors = SystemInfoService.GetAncestorPids(selfPid);
@@ -293,7 +293,7 @@ public sealed class MemoryEngine
         var now = DateTime.Now;
         var memory = SystemInfoService.GetMemorySnapshot();
         var raw = SystemInfoService.EnumerateProcesses();
-        var exeMap = ProcessClassifier.BuildExecutableMap(opt);
+        var exeMap = GetExecutableMap(opt);
         int foregroundPid = SystemInfoService.GetForegroundProcessId();
         int selfPid = Environment.ProcessId;
         var ancestors = SystemInfoService.GetAncestorPids(selfPid);
