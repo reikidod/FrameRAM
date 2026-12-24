@@ -89,11 +89,13 @@ public static class ProcessClassifier
         return map;
     }
 
+    private static readonly string WindowsDirectory =
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\') + "\\";
+
     public static bool IsUnderWindowsDirectory(string? path)
     {
-        if (string.IsNullOrEmpty(path)) return false;
-        var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
-        return path.StartsWith(win + "\\", StringComparison.OrdinalIgnoreCase);
+        return !string.IsNullOrEmpty(path) &&
+               path.StartsWith(WindowsDirectory, StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsHelperOrLauncher(string exeName)
@@ -200,13 +202,10 @@ public static class ProcessClassifier
                         reason = "Почти не занимает память";
                         canTrim = false;
                     }
-                    else if (!SystemInfoService.CanOpenForTrim(p.Pid))
-                    {
-                        reason = "Недоступен для управления";
-                        canTrim = false;
-                    }
                     else
                     {
+                        // Не открываем каждый процесс с правами SET_QUOTA на каждом цикле.
+                        // Доступ проверяется непосредственно перед реальной операцией TrimProcess.
                         reason = string.Empty;
                         canTrim = true;
                     }
