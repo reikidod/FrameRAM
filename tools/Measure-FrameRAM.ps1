@@ -5,7 +5,7 @@ param(
     [ValidateRange(1, 10)]
     [int]$SampleIntervalSeconds = 1,
 
-    [string]$CsvPath = (Join-Path $PWD ("FrameRAM-performance-{0}.csv" -f (Get-Date -Format "yyyyMMdd-HHmmss"))
+    [string]$CsvPath = (Join-Path $PWD ("FrameRAM-performance-{0}.csv" -f (Get-Date -Format "yyyyMMdd-HHmmss")))
 )
 
 $ErrorActionPreference = "Stop"
