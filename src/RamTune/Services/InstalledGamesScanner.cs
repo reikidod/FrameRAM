@@ -141,10 +141,10 @@ public sealed class InstalledGamesScanner
         @"\xboxgames\", @"\ubisoft game launcher\games\", @"\ea games\", @"\origin games\", @"\battle.net\", @"\games\"
     };
 
-    public Task<GameScanResult> ScanAsync(CancellationToken ct = default)
-        => Task.Run(() => Scan(ct), ct);
+    public Task<GameScanResult> ScanAsync(CancellationToken ct = default, bool includeDeepDriveScan = false)
+        => Task.Run(() => Scan(ct, includeDeepDriveScan), ct);
 
-    public GameScanResult Scan(CancellationToken ct = default)
+    public GameScanResult Scan(CancellationToken ct = default, bool includeDeepDriveScan = false)
     {
         var found = new List<InstalledGame>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -159,7 +159,11 @@ public sealed class InstalledGamesScanner
         RunSource(() => ScanBattleNet(found, seen, ct), ct);
         RunSource(() => ScanRegistryUninstall(found, seen, ct), ct);
         RunSource(() => ScanStartMenu(found, seen, ct), ct);
-        RunSource(() => ScanDriveRoots(found, seen, ct), ct);
+
+        // Глубокий обход корней дисков может создавать заметную дисковую нагрузку.
+        // Он выполняется только по явному запросу пользователя, не при запуске и не в фоне.
+        if (includeDeepDriveScan)
+            RunSource(() => ScanDriveRoots(found, seen, ct), ct);
 
         ct.ThrowIfCancellationRequested();
         found.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
