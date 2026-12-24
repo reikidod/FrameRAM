@@ -103,6 +103,10 @@ jobs:
           - SHA-256 verification before installing updates.
           - Hidden updater host, startup verification, atomic replacement and rollback.
           - One-time migration script for legacy versions without a compatible updater.
+          - Adaptive lightweight memory polling and cached process metadata.
+          - Bounded memory trimming; full standby-list purge is manual only.
+          - Deep game-folder scanning runs only on explicit user request.
+          - FrameRAM resource usage benchmark script.
           "@
           $notes | Set-Content "release-notes.md" -Encoding utf8
           gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" "tools/Update-FrameRAM.ps1" "tools/Measure-FrameRAM.ps1" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
