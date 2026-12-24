@@ -18,6 +18,16 @@ $BackupPath = $null
 $InstalledPath = $null
 $NewProcess = $null
 
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = [Security.Principal.WindowsPrincipal]::new($identity)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    $quotedScript = '"' + $PSCommandPath + '"'
+    Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList @(
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $quotedScript
+    )
+    exit 0
+}
+
 function Write-Step([string]$Message) {
     Write-Host ""
     Write-Host "[FrameRAM] $Message" -ForegroundColor Cyan
