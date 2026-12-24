@@ -53,15 +53,17 @@ jobs:
           }
           $global:LASTEXITCODE = 0
 
-      - name: Validate legacy migration script
+      - name: Validate PowerShell tools
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("tools/Update-FrameRAM.ps1", [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count -gt 0) {
-            $errors | ForEach-Object { Write-Error $_.ToString() }
-            throw "Legacy migration script contains PowerShell syntax errors."
+          foreach ($script in @("tools/Update-FrameRAM.ps1", "tools/Measure-FrameRAM.ps1")) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($script, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.ToString() }
+              throw "PowerShell syntax validation failed: $script"
+            }
           }
 
       - name: Restore
@@ -103,4 +105,4 @@ jobs:
           - One-time migration script for legacy versions without a compatible updater.
           "@
           $notes | Set-Content "release-notes.md" -Encoding utf8
-          gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" "tools/Update-FrameRAM.ps1" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
+          gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" "tools/Update-FrameRAM.ps1" "tools/Measure-FrameRAM.ps1" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
