@@ -88,7 +88,8 @@ jobs:
 
           - Silent background update checks via GitHub Releases.
           - SHA-256 verification before installing updates.
-          - Hidden updater host, atomic executable replacement and rollback.
+          - Hidden updater host, startup verification, atomic replacement and rollback.
+          - One-time migration script for legacy versions without a compatible updater.
           "@
           $notes | Set-Content "release-notes.md" -Encoding utf8
-          gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
+          gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" "tools/Update-FrameRAM.ps1" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
