@@ -257,8 +257,8 @@
                                 </Button>
                             </Grid>
 
-                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,14,0,0" VerticalAlignment="Center">
-                                <Border Style="{StaticResource Inset}" Padding="9,6">
+                            <WrapPanel Grid.Row="1" Margin="0,14,0,0" VerticalAlignment="Center">
+                                <Border Style="{StaticResource Inset}" Padding="9,6" Margin="0,0,8,8">
                                     <StackPanel Orientation="Horizontal">
                                         <Border Width="19" Height="19" CornerRadius="10" Background="#27453F">
                                             <TextBlock Text="1" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -266,8 +266,7 @@
                                         <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center"><Run Text="Найдено игр: "/><Run Text="{Binding InstalledCountText, Mode=OneWay}"/></TextBlock>
                                     </StackPanel>
                                 </Border>
-                                <Path Data="{StaticResource IconChevronRight}" Width="9" Height="9" Stretch="Uniform" Fill="{StaticResource TextMutedBrush}" Margin="4,0" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource Inset}" Padding="9,6">
+                                <Border Style="{StaticResource Inset}" Padding="9,6" Margin="0,0,8,8">
                                     <StackPanel Orientation="Horizontal">
                                         <Border Width="19" Height="19" CornerRadius="10" Background="#3B493A">
                                             <TextBlock Text="2" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource VioletBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -275,8 +274,7 @@
                                         <TextBlock Text="Запустите игру" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
-                                <Path Data="{StaticResource IconChevronRight}" Width="9" Height="9" Stretch="Uniform" Fill="{StaticResource TextMutedBrush}" Margin="4,0" VerticalAlignment="Center"/>
-                                <Border Style="{StaticResource Inset}" Padding="9,6">
+                                <Border Style="{StaticResource Inset}" Padding="9,6" Margin="0,0,8,8">
                                     <StackPanel Orientation="Horizontal">
                                         <Border Width="19" Height="19" CornerRadius="10" Background="#12383A">
                                             <TextBlock Text="3" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource MintBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -284,7 +282,7 @@
                                         <TextBlock Text="Играйте без просадок" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Border>
-                            </StackPanel>
+                            </WrapPanel>
                         </Grid>
                     </Grid>
                 </Border>
