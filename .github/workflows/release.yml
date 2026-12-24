@@ -46,10 +46,11 @@ jobs:
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           $releaseExists = ($LASTEXITCODE -eq 0)
           $global:LASTEXITCODE = 0
-          if ($releaseExists) {
-            throw "Release $tag already exists. Bump Version and FileVersion before pushing."
-          }
           "version=$version" >> $env:GITHUB_OUTPUT
+          "release_exists=$($releaseExists.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if ($releaseExists) {
+            Write-Host "Release $tag already exists. Build and verification will run; publishing a duplicate release will be skipped."
+          }
           $global:LASTEXITCODE = 0
 
       - name: Restore
@@ -75,6 +76,7 @@ jobs:
           "Verified $($exe.Length) bytes, SHA-256 $hash"
 
       - name: Publish GitHub Release
+        if: steps.version.outputs.release_exists != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
