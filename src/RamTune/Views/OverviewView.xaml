@@ -6,31 +6,38 @@
         <StackPanel>
             <!-- Header -->
             <Grid Margin="2,4,0,16">
-                <StackPanel>
-                    <TextBlock Text="Состояние компьютера" Style="{StaticResource PageTitle}"/>
-                    <TextBlock Text="{Binding OverviewSubtitle}" Style="{StaticResource PageSubtitle}"/>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,14,0" VerticalAlignment="Center">
+                    <TextBlock Text="Состояние компьютера" Style="{StaticResource PageTitle}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding OverviewSubtitle}" Style="{StaticResource PageSubtitle}"
+                               TextWrapping="Wrap"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding BoostNowCommand}" Margin="0,0,8,0">
+                <WrapPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" MaxWidth="420">
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding BoostNowCommand}" Margin="0,0,8,8">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconBolt}" Width="15" Height="15" Stretch="Uniform" Fill="{StaticResource MintBrush}" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding BoostButtonText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ToggleExtremeModeCommand}" Margin="0,0,8,0"
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding ToggleExtremeModeCommand}" Margin="0,0,8,8"
                             BorderBrush="#765C4930" Background="#182018">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconSpeed}" Width="15" Height="15" Stretch="Uniform" Fill="#F6B95F" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding ExtremeModeButtonText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding OptimizeNowCommand}">
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding OptimizeNowCommand}" Margin="0,0,0,8">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconRefresh}" Width="15" Height="15" Stretch="Uniform" Fill="#071810" VerticalAlignment="Center"/>
                             <TextBlock Text="{Binding OptimizeButtonText}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                </StackPanel>
+                </WrapPanel>
             </Grid>
 
             <!-- Row 1: memory hero + autopilot -->
