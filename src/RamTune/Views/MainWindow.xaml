@@ -24,7 +24,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- ================= Sidebar ================= -->
-            <Border Grid.Column="0" Width="252" HorizontalAlignment="Left" Background="{StaticResource SidebarBrush}" BorderBrush="#111B2C" BorderThickness="0,0,1,0">
+            <Border x:Name="SidebarBorder" Grid.Column="0" Width="252" HorizontalAlignment="Left"
+                    Background="{StaticResource SidebarBrush}" BorderBrush="#111B2C" BorderThickness="0,0,1,0"
+                    CornerRadius="11,0,0,11" ClipToBounds="True">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
