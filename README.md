@@ -1,20 +1,31 @@
-# FrameRAM — игровой автопилот памяти
+# FrameRAM
 
-Приложение для Windows 10/11 (x64) на C# / WPF, которое следит за оперативной памятью вместо вас:
-автоматически находит установленные игры, разгружает фоновые процессы, когда памяти не хватает, и освобождает её при запуске игры.
-Рассчитано в первую очередь на машины с 16 ГБ ОЗУ.
+<div align="center">
 
-**Готовый файл:** [`dist\FrameRAM.exe`](dist/FrameRAM.exe) — self-contained single-file, ничего доустанавливать не нужно.
+**Умное управление оперативной памятью для Windows 10/11**
+
+Игровой memory assistant на C# / WPF: мониторинг RAM, автопилот, подготовка системы к запуску игр и управление фоновыми процессами.
+
+[**Скачать последнюю версию**](https://github.com/reikidod/FrameRAM/releases/latest) · [Исходный код](https://github.com/reikidod/FrameRAM) · [Обратная связь](https://github.com/reikidod/FrameRAM/issues)
+
+![Build](https://img.shields.io/github/actions/workflow/status/reikidod/FrameRAM/release.yml?branch=main&style=flat-square&label=build)
+![Latest release](https://img.shields.io/github/v/release/reikidod/FrameRAM?style=flat-square&label=release)
+![License](https://img.shields.io/github/license/reikidod/FrameRAM?style=flat-square)
+
+</div>
+
+> FrameRAM не «разгоняет» память и не завершает пользовательские процессы ради красивой цифры. Приложение управляет рабочими наборами и standby-кэшем Windows с защитой игр, активных окон и системных компонентов.
+
+## Интерфейс
 
 ![Обзор](docs/screenshots/overview.png)
 
-| Игровой буст | Процессы |
+| Игровой режим | Процессы |
 | --- | --- |
-| ![Игровой буст](docs/screenshots/games.png) | ![Процессы](docs/screenshots/processes.png) |
+| ![Игровой режим](docs/screenshots/games.png) | ![Процессы](docs/screenshots/processes.png) |
 | **Настройки** | |
-| ![Настройки](docs/screenshots/settings.png) | |
+| ![Настройки](docs/screenshots/settings.png) |
 
----
 
 ## Что умеет
 
@@ -55,6 +66,10 @@ FrameRAM не создаёт новую память и не «ускоряет�
 
 На 16 ГБ это помогает, когда память «съедают» браузер, лаунчеры и фоновые приложения перед игрой.
 Если самой игре нужно больше памяти, чем есть в системе, оптимизация не поможет — FrameRAM лишь освободит лишнее.
+
+## Тихие автообновления
+
+При запуске FrameRAM в фоне проверяет последний стабильный релиз GitHub Releases. Если доступна новая версия, приложение загружает только официальный asset `FrameRAM.exe`, сверяет SHA-256 с digest, опубликованным GitHub, и запускает скрытый установщик на основе отдельной копии приложения. После завершения основного процесса исполняемый файл заменяется атомарно; если запуск новой версии не удаётся, резервная копия возвращает предыдущий EXE. Окно CMD и отдельный интерфейс установщика не появляются. При сетевой ошибке текущая версия продолжает работать, а проверка повторяется при следующем запуске.
 
 ## Запуск
 

@@ -6,7 +6,7 @@
             <!-- Header -->
             <Grid Margin="2,4,0,16">
                 <StackPanel>
-                    <TextBlock Text="Конфигурация" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="Настройки" Style="{StaticResource PageTitle}"/>
                     <TextBlock Text="Параметры мониторинга и автоматического управления памятью."
                                Style="{StaticResource PageSubtitle}"/>
                 </StackPanel>
@@ -37,7 +37,7 @@
                                        FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
                                        LineHeight="19" Margin="0,8,0,0"/>
 
-                            <Border Height="1" Background="#182740" Margin="0,15,0,15"/>
+                            <Border Height="1" Background="#20313B" Margin="0,15,0,15"/>
 
                             <!-- Threshold slider -->
                             <Grid>
@@ -50,10 +50,10 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Порог доступной памяти" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <Border Grid.Column="1" Background="#11243C" BorderBrush="#1F3555" BorderThickness="1" CornerRadius="10" Padding="11,4" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Border Grid.Column="1" Background="#162A32" BorderBrush="#2D4149" BorderThickness="1" CornerRadius="10" Padding="11,4" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding ThresholdText}" Foreground="{StaticResource AccentBrush}" FontSize="13.5" FontWeight="Bold"/>
                                 </Border>
-                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Автопилот срабатывает, когда объём доступной физической памяти становится ниже этого значения."
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Автооптимизация срабатывает, когда объём доступной физической памяти становится ниже этого значения."
                                            Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,6,0,0"/>
                             </Grid>
                             <Slider Style="{StaticResource ModernSlider}" Minimum="0.5" Maximum="4.0" TickFrequency="0.25" IsSnapToTickEnabled="True"
@@ -67,7 +67,7 @@
                                 <Run Text="{Binding GameBoostThresholdText, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}"/>
                             </TextBlock>
 
-                            <Border Height="1" Background="#182740" Margin="0,15,0,15"/>
+                            <Border Height="1" Background="#20313B" Margin="0,15,0,15"/>
 
                             <!-- Interval slider -->
                             <Grid>
@@ -80,7 +80,7 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
                                 <TextBlock Text="Интервал мониторинга" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <Border Grid.Column="1" Background="#11243C" BorderBrush="#1F3555" BorderThickness="1" CornerRadius="10" Padding="11,4" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Border Grid.Column="1" Background="#162A32" BorderBrush="#2D4149" BorderThickness="1" CornerRadius="10" Padding="11,4" Margin="12,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding IntervalText}" Foreground="{StaticResource AccentBrush}" FontSize="12.5" FontWeight="Bold"/>
                                 </Border>
                                 <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Как часто выполняется проверка состояния памяти. Обычно достаточно 15–20 секунд; слишком частая проверка не нужна."
@@ -102,32 +102,32 @@
 
                             <Grid Margin="0,13,0,0">
                                 <StackPanel Margin="0,0,70,0">
-                                    <TextBlock Text="Автоматический игровой буст" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Когда обнаружена запущенная игра, FrameRAM один раз сокращает рабочие наборы фоновых процессов (от 64 МБ). Действует только при включённом автопилоте."
+                                    <TextBlock Text="Игровая оптимизация" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Когда обнаружена запущенная игра, FrameRAM один раз сокращает рабочие наборы фоновых процессов (от 64 МБ). Действует только при включённой автооптимизации."
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="18" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoGameBoostEnabled}"
                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             </Grid>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,13"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,13"/>
 
                             <Grid>
                                 <StackPanel Margin="0,0,70,0">
-                                    <TextBlock Text="Очистка резервного списка памяти (Standby List)" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Мягкая очистка — при запуске игры; полная очистка Standby List — по кнопке или при критической нехватке доступной памяти. В фоне используется только низкоприоритетная очистка с интервалом защиты."
+                                    <TextBlock Text="Очистка кэша ожидания (Standby List)" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Мягкая очистка — при запуске игры; полная очистка кэша ожидания — по кнопке или при критической нехватке доступной памяти. В фоне используется только низкоприоритетная очистка с интервалом защиты."
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="18" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding PurgeStandbyEnabled}"
                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             </Grid>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,13"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,13"/>
 
                             <Grid>
                                 <StackPanel Margin="0,0,70,0">
                                     <TextBlock Text="Адаптивное сокращение рабочих наборов" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Автопилот не трогает процесс повторно, пока его рабочий набор (working set) не вырос обратно (не чаще чем раз в 60 с и только при заметном росте)."
+                                    <TextBlock Text="Автооптимизация не затрагивает процесс повторно, пока его рабочий набор (working set) не вырос обратно (не чаще чем раз в 60 с и только при заметном росте)."
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="18" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <Border Style="{StaticResource ChipSoft}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
@@ -135,7 +135,7 @@
                                 </Border>
                             </Grid>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,13"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,13"/>
 
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Data="{StaticResource IconLock}" Width="13" Height="13" Stretch="Uniform" Fill="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
@@ -149,16 +149,22 @@
                     <Border Style="{StaticResource Card}" Padding="22,19" Margin="0,16,0,0">
                         <StackPanel>
                             <Grid>
-                                <StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" MinWidth="0">
                                     <TextBlock Text="ИСКЛЮЧЕНИЯ" Style="{StaticResource SectionLabel}"/>
                                     <TextBlock Text="Процессы, которые нельзя затрагивать" FontSize="17" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0"/>
+                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
-                                <Border Style="{StaticResource Chip}" VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding ExclusionSummaryText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <Border Grid.Column="1" Style="{StaticResource Chip}" VerticalAlignment="Top"
+                                        HorizontalAlignment="Right" Margin="12,0,0,0" MaxWidth="132">
+                                    <TextBlock Text="{Binding ExclusionSummaryText}" FontSize="11.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                                 </Border>
                             </Grid>
-                            <TextBlock Text="Список имён процессов или исполняемых файлов через запятую. Примеры: obs64, Discord.exe, chrome. Системные процессы защищены всегда."
+                            <TextBlock Text="Список имён процессов или исполняемых файлов через запятую. Примеры: obs64, Discord.exe, chrome. Системные процессы защищены всегда. Изменения сохраняются автоматически."
                                        FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap"
                                        LineHeight="19" Margin="0,8,0,0"/>
                             <TextBox Style="{StaticResource ModernTextArea}" Text="{Binding ExcludedProcessesText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -184,7 +190,7 @@
                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             </Grid>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,13"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,13"/>
 
                             <Grid>
                                 <StackPanel Margin="0,0,64,0">
@@ -196,19 +202,19 @@
                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             </Grid>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,13"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,13"/>
 
                             <Grid>
                                 <StackPanel Margin="0,0,64,0">
                                     <TextBlock Text="Уведомления в трее" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Показывать всплывающие уведомления об игровых бустах, оптимизации и работе автопилота."
+                                    <TextBlock Text="Показывать уведомления об игровой оптимизации и автоматическом освобождении памяти."
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="18" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TrayNotificationsEnabled}"
                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"/>
                             </Grid>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,13"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,13"/>
 
                             <Grid>
                                 <StackPanel Margin="0,0,92,0">
@@ -243,20 +249,20 @@
                     </Border>
 
                     <!-- Honest info -->
-                    <Border Style="{StaticResource Card}" Padding="22,19" Margin="0,16,0,0" Background="#0D1828" BorderBrush="#1F3350">
+                    <Border Style="{StaticResource Card}" Padding="22,19" Margin="0,16,0,0" Background="#0E1820" BorderBrush="#243940">
                         <StackPanel>
                             <Grid>
                                 <TextBlock Text="ПРИНЦИП РАБОТЫ" Style="{StaticResource SectionLabel}"/>
-                                <Border Background="#102E35" BorderBrush="#1E4A56" BorderThickness="1" CornerRadius="8" Padding="8,3" HorizontalAlignment="Right">
+                                <Border Background="#10372F" BorderBrush="#28604F" BorderThickness="1" CornerRadius="8" Padding="8,3" HorizontalAlignment="Right">
                                     <TextBlock Text="справка" FontSize="10.5" Foreground="{StaticResource MintBrush}"/>
                                 </Border>
                             </Grid>
-                            <TextBlock Text="FrameRAM не «создаёт» новую память. Он возвращает доступную физическую память, сокращая рабочие наборы фоновых процессов и при необходимости очищая резервный список памяти (Standby List)."
+                            <TextBlock Text="FrameRAM не «создаёт» новую память. Он возвращает доступную физическую память, сокращая рабочие наборы фоновых процессов и при необходимости очищая кэш ожидания (Standby List)."
                                        FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="19" Margin="0,10,0,0"/>
                             <TextBlock Text="На 16 ГБ этого обычно достаточно, когда память занята браузером, лаунчерами и фоновыми приложениями. Освобождение выполняется только при реальной нехватке доступной памяти или по ручному запросу."
                                        FontSize="12" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="18" Margin="0,8,0,0"/>
 
-                            <Border Height="1" Background="#182740" Margin="0,14,0,12"/>
+                            <Border Height="1" Background="#20313B" Margin="0,14,0,12"/>
 
                             <StackPanel>
                                 <Grid Margin="0,0,0,8">
@@ -276,7 +282,7 @@
                                     </Grid.ColumnDefinitions>
                                     <Ellipse Width="6" Height="6" Fill="{StaticResource MintBrush}" VerticalAlignment="Top" Margin="0,5,0,0"/>
                                     <TextBlock Grid.Column="1" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="17">
-                                        <Run Text="Резервный список (Standby List): " FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/><Run Text="кэш страниц, который Windows может вернуть приложениям; в фоне очищается только низкоприоритетная часть, полная очистка — по явному действию или при критической нехватке."/>
+                                        <Run Text="Кэш ожидания (Standby List): " FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/><Run Text="кэш страниц, который Windows может вернуть приложениям; в фоне очищается только низкоприоритетная часть, полная очистка — по явному действию или при критической нехватке."/>
                                     </TextBlock>
                                 </Grid>
                                 <Grid Margin="0,0,0,8">
@@ -301,10 +307,10 @@
                                 </Grid>
                             </StackPanel>
 
-                            <Border Height="1" Background="#182740" Margin="0,13,0,11"/>
+                            <Border Height="1" Background="#20313B" Margin="0,13,0,11"/>
                             <Grid>
                                 <TextBlock Text="Версия" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>
-                                <TextBlock Text="FrameRAM 1.2.0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{Binding CurrentVersionLabel}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid Margin="0,6,0,0">
                                 <TextBlock Text="Платформа" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"/>

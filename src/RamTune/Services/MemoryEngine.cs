@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using RamTune.Models;
 
 namespace RamTune.Services;
@@ -19,8 +19,8 @@ public sealed class EngineOptions
 }
 
 /// <summary>
-/// Ядро FrameRAM: наблюдение за памятью, определение игры, разгрузка фоновых процессов
-/// и очистка списка ожидания. Все операции с процессами сериализованы через семафор.
+/// РЇРґСЂРѕ FrameRAM: РЅР°Р±Р»СЋРґРµРЅРёРµ Р·Р° РїР°РјСЏС‚СЊСЋ, РѕРїСЂРµРґРµР»РµРЅРёРµ РёРіСЂС‹, СЂР°Р·РіСЂСѓР·РєР° С„РѕРЅРѕРІС‹С… РїСЂРѕС†РµСЃСЃРѕРІ
+/// Рё РѕС‡РёСЃС‚РєР° СЃРїРёСЃРєР° РѕР¶РёРґР°РЅРёСЏ. Р’СЃРµ РѕРїРµСЂР°С†РёРё СЃ РїСЂРѕС†РµСЃСЃР°РјРё СЃРµСЂРёР°Р»РёР·РѕРІР°РЅС‹ С‡РµСЂРµР· СЃРµРјР°С„РѕСЂ.
 /// </summary>
 public sealed class MemoryEngine
 {
@@ -45,7 +45,7 @@ public sealed class MemoryEngine
     public async Task<EngineReport> TrimProcessAsync(int pid, string expectedName, EngineOptions opt, CancellationToken ct = default)
         => await WithGateAsync(() => TrimProcessCore(pid, expectedName, opt, ct), ct).ConfigureAwait(false);
 
-    /// <summary>Только чтение: снимок памяти, процессов и активной игры без какой-либо разгрузки.</summary>
+    /// <summary>РўРѕР»СЊРєРѕ С‡С‚РµРЅРёРµ: СЃРЅРёРјРѕРє РїР°РјСЏС‚Рё, РїСЂРѕС†РµСЃСЃРѕРІ Рё Р°РєС‚РёРІРЅРѕР№ РёРіСЂС‹ Р±РµР· РєР°РєРѕР№-Р»РёР±Рѕ СЂР°Р·РіСЂСѓР·РєРё.</summary>
     public async Task<EngineReport> PreviewAsync(EngineOptions opt, CancellationToken ct = default)
         => await WithGateAsync(() => PreviewCore(opt), ct).ConfigureAwait(false);
 
@@ -82,7 +82,7 @@ public sealed class MemoryEngine
         if (_activeGame != null && active == null)
         {
             endedGameName = _activeGame.Name;
-            logs.Add(new LogEntry { Time = now, Kind = LogKind.Game, Message = $"Игра «{endedGameName}» закрыта. Игровой буст завершён." });
+            logs.Add(new LogEntry { Time = now, Kind = LogKind.Game, Message = $"РРіСЂР° В«{endedGameName}В» Р·Р°РєСЂС‹С‚Р°. РРіСЂРѕРІРѕР№ Р±СѓСЃС‚ Р·Р°РІРµСЂС€С‘РЅ." });
         }
         else if (active != null && (_activeGame == null ||
                  _activeGame.Pid != active.Pid ||
@@ -95,8 +95,8 @@ public sealed class MemoryEngine
                 Time = now,
                 Kind = LogKind.Game,
                 Message = willBoost
-                    ? $"Обнаружена игра: {active.Name}. Запускаю игровой буст…"
-                    : $"Обнаружена игра: {active.Name}. Автоматический буст выключен."
+                    ? $"РћР±РЅР°СЂСѓР¶РµРЅР° РёРіСЂР°: {active.Name}. Р—Р°РїСѓСЃРєР°СЋ РёРіСЂРѕРІРѕР№ Р±СѓСЃС‚вЂ¦"
+                    : $"РћР±РЅР°СЂСѓР¶РµРЅР° РёРіСЂР°: {active.Name}. РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРёР№ Р±СѓСЃС‚ РІС‹РєР»СЋС‡РµРЅ."
             });
         }
 
@@ -109,10 +109,10 @@ public sealed class MemoryEngine
         if (newGameStarted && active != null && opt.AutopilotEnabled && opt.AutoGameBoost)
         {
             boostStarted = true;
-            optimization = RunBulk(infos, opt, memory, OptimizationTrigger.GameBoost, "Игровой буст", active,
+            optimization = RunBulk(infos, opt, memory, OptimizationTrigger.GameBoost, "РРіСЂРѕРІРѕР№ Р±СѓСЃС‚", active,
                 opt.GameBackgroundMinMb * (long)(1024 * 1024), ct);
             _lastAutoOptimizeAt = now;
-            AppendBulkLogs(logs, optimization, "Игровой буст");
+            AppendBulkLogs(logs, optimization, "РРіСЂРѕРІРѕР№ Р±СѓСЃС‚");
         }
 
         if (opt.AutopilotEnabled && !boostStarted)
@@ -122,23 +122,24 @@ public sealed class MemoryEngine
             _lowMemoryStreak = lowMemory ? Math.Min(_lowMemoryStreak + 1, 10) : 0;
             bool due = now - _lastAutoOptimizeAt >= TimeSpan.FromSeconds(Math.Max(opt.CheckIntervalSeconds, 3));
 
-            // Гистерезис/anti-flap: действуем только после 2 подряд проверок ниже порога.
+            // Р“РёСЃС‚РµСЂРµР·РёСЃ/anti-flap: РґРµР№СЃС‚РІСѓРµРј С‚РѕР»СЊРєРѕ РїРѕСЃР»Рµ 2 РїРѕРґСЂСЏРґ РїСЂРѕРІРµСЂРѕРє РЅРёР¶Рµ РїРѕСЂРѕРіР°.
             if (lowMemory && due && _lowMemoryStreak >= 2)
             {
                 long minBytes = (active != null ? opt.GameBackgroundMinMb : opt.BackgroundMinMb) * (long)(1024 * 1024);
                 var targets = infos.Where(p => p.CanTrim && p.WorkingSetBytes >= minBytes).ToList();
                 if (targets.Count > 0 || opt.PurgeStandby)
                 {
-                    string label = active != null ? "Игровой автопилот" : "Автопилот";
+                    string label = active != null ? "РРіСЂРѕРІРѕР№ Р°РІС‚РѕРїРёР»РѕС‚" : "РђРІС‚РѕРїРёР»РѕС‚";
                     var result = RunBulk(infos, opt, memory, OptimizationTrigger.Autopilot, label, active, minBytes, ct);
-                    _lastAutoOptimizeAt = now;
-                    _lowMemoryStreak = 0; // даём системе время стабилизироваться
-                    if (result.ProcessesTrimmed > 0 || result.StandbyPurged || result.StandbyPurgeAttempted)
+                    bool didSomething = result.ProcessesTrimmed > 0 || result.StandbyPurged || result.StandbyPurgeAttempted;
+                    if (didSomething)
                     {
+                        _lastAutoOptimizeAt = now;
+                        _lowMemoryStreak = 0; // РґР°С‘Рј СЃРёСЃС‚РµРјРµ РІСЂРµРјСЏ СЃС‚Р°Р±РёР»РёР·РёСЂРѕРІР°С‚СЊСЃСЏ
                         optimization = result;
                         AppendBulkLogs(logs, result, label);
                     }
-                    // Если освободить нечего (все в cooldown/не выросли) и standby не чистили — не шумим в журнале.
+                    // Р•СЃР»Рё РѕСЃРІРѕР±РѕРґРёС‚СЊ РЅРµС‡РµРіРѕ (РІСЃРµ РІ cooldown/РЅРµ РІС‹СЂРѕСЃР»Рё) Рё standby РЅРµ С‡РёСЃС‚РёР»Рё вЂ” РЅРµ С€СѓРјРёРј РІ Р¶СѓСЂРЅР°Р»Рµ.
                 }
             }
         }
@@ -198,8 +199,8 @@ public sealed class MemoryEngine
 
         var logs = new List<LogEntry>();
 
-        // Экспериментальный Rust backend (opt-in): RAMTUNE_RUST_BACKEND=1.
-        // По умолчанию используется проверенный C#-движок (учитывает исключения/игры/настройки).
+        // Р­РєСЃРїРµСЂРёРјРµРЅС‚Р°Р»СЊРЅС‹Р№ Rust backend (opt-in): RAMTUNE_RUST_BACKEND=1.
+        // РџРѕ СѓРјРѕР»С‡Р°РЅРёСЋ РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ РїСЂРѕРІРµСЂРµРЅРЅС‹Р№ C#-РґРІРёР¶РѕРє (СѓС‡РёС‚С‹РІР°РµС‚ РёСЃРєР»СЋС‡РµРЅРёСЏ/РёРіСЂС‹/РЅР°СЃС‚СЂРѕР№РєРё).
         OptimizationResult? result = null;
         bool useRust = string.Equals(Environment.GetEnvironmentVariable("RAMTUNE_RUST_BACKEND"), "1", StringComparison.Ordinal);
         if (useRust)
@@ -211,7 +212,7 @@ public sealed class MemoryEngine
                 result = new OptimizationResult
                 {
                     Trigger = OptimizationTrigger.Manual,
-                    Label = "Разгрузка памяти",
+                    Label = "Р Р°Р·РіСЂСѓР·РєР° РїР°РјСЏС‚Рё",
                     ProcessesTrimmed = rust.trimmed,
                     WorkingSetFreedBytes = (long)rust.freedBytes,
                     AvailableDeltaBytes = after.AvailableBytes - memory.AvailableBytes,
@@ -220,16 +221,16 @@ public sealed class MemoryEngine
                     StandbyScope = rust.standbyPurged ? StandbyPurgeScope.Full : StandbyPurgeScope.None,
                     Time = DateTime.Now
                 };
-                AppendBulkLogs(logs, result, "Разгрузка памяти");
-                logs.Add(new LogEntry { Kind = LogKind.Info, Message = "Движок: Rust backend (экспериментально)" });
+                AppendBulkLogs(logs, result, "Р Р°Р·РіСЂСѓР·РєР° РїР°РјСЏС‚Рё");
+                logs.Add(new LogEntry { Kind = LogKind.Info, Message = "Р”РІРёР¶РѕРє: Rust backend (СЌРєСЃРїРµСЂРёРјРµРЅС‚Р°Р»СЊРЅРѕ)" });
             }
         }
 
         if (result == null)
         {
-            result = RunBulk(infos, opt, memory, OptimizationTrigger.Manual, "Разгрузка памяти", active,
+            result = RunBulk(infos, opt, memory, OptimizationTrigger.Manual, "Р Р°Р·РіСЂСѓР·РєР° РїР°РјСЏС‚Рё", active,
                 32L * 1024 * 1024, ct);
-            AppendBulkLogs(logs, result, "Разгрузка памяти");
+            AppendBulkLogs(logs, result, "Р Р°Р·РіСЂСѓР·РєР° РїР°РјСЏС‚Рё");
         }
         _lastAutoOptimizeAt = now;
 
@@ -259,7 +260,7 @@ public sealed class MemoryEngine
         var infos = ProcessClassifier.BuildProcessInfos(raw, opt, exeMap, active, foregroundPid, selfPid, ancestors);
 
         var logs = new List<LogEntry>();
-        string label = active != null ? $"Игровой буст для «{active.Name}»" : "Игровой буст";
+        string label = active != null ? $"РРіСЂРѕРІРѕР№ Р±СѓСЃС‚ РґР»СЏ В«{active.Name}В»" : "РРіСЂРѕРІРѕР№ Р±СѓСЃС‚";
         var result = RunBulk(infos, opt, memory, OptimizationTrigger.ManualBoost, label, active,
             opt.GameBackgroundMinMb * (long)(1024 * 1024), ct);
         AppendBulkLogs(logs, result, label);
@@ -298,14 +299,14 @@ public sealed class MemoryEngine
 
         if (info == null)
         {
-            logs.Add(new LogEntry { Time = now, Kind = LogKind.Info, Message = $"«{expectedName}» уже завершён" });
+            logs.Add(new LogEntry { Time = now, Kind = LogKind.Info, Message = $"В«{expectedName}В» СѓР¶Рµ Р·Р°РІРµСЂС€С‘РЅ" });
         }
         else
         {
             targetName = info.Name;
             if (!info.CanTrim)
             {
-                logs.Add(new LogEntry { Time = now, Kind = LogKind.Info, Message = $"«{info.Name}» не разгружен: {info.ProtectionReason.ToLowerInvariant()}" });
+                logs.Add(new LogEntry { Time = now, Kind = LogKind.Info, Message = $"В«{info.Name}В» РЅРµ СЂР°Р·РіСЂСѓР¶РµРЅ: {info.ProtectionReason.ToLowerInvariant()}" });
             }
             else
             {
@@ -315,15 +316,15 @@ public sealed class MemoryEngine
                 {
                     trimmed = 1;
                     freed = outcome.FreedBytes;
-                    logs.Add(new LogEntry { Time = now, Kind = LogKind.Success, Message = $"«{info.Name}»: рабочий набор уменьшен на {ByteFormatter.Format(freed)}" });
+                    logs.Add(new LogEntry { Time = now, Kind = LogKind.Success, Message = $"В«{info.Name}В»: СЂР°Р±РѕС‡РёР№ РЅР°Р±РѕСЂ СѓРјРµРЅСЊС€РµРЅ РЅР° {ByteFormatter.Format(freed)}" });
                 }
                 else if (outcome.Success)
                 {
-                    logs.Add(new LogEntry { Time = now, Kind = LogKind.Info, Message = $"«{info.Name}» уже разгружен" });
+                    logs.Add(new LogEntry { Time = now, Kind = LogKind.Info, Message = $"В«{info.Name}В» СѓР¶Рµ СЂР°Р·РіСЂСѓР¶РµРЅ" });
                 }
                 else
                 {
-                    logs.Add(new LogEntry { Time = now, Kind = LogKind.Warning, Message = $"Не удалось разгрузить «{info.Name}»: {outcome.Error}" });
+                    logs.Add(new LogEntry { Time = now, Kind = LogKind.Warning, Message = $"РќРµ СѓРґР°Р»РѕСЃСЊ СЂР°Р·РіСЂСѓР·РёС‚СЊ В«{info.Name}В»: {outcome.Error}" });
                 }
             }
         }
@@ -332,7 +333,7 @@ public sealed class MemoryEngine
         var result = new OptimizationResult
         {
             Trigger = OptimizationTrigger.SingleProcess,
-            Label = "Точечная разгрузка",
+            Label = "РўРѕС‡РµС‡РЅР°СЏ СЂР°Р·РіСЂСѓР·РєР°",
             TargetName = targetName,
             ProcessesTrimmed = trimmed,
             WorkingSetFreedBytes = freed,
@@ -370,7 +371,7 @@ public sealed class MemoryEngine
                 candidates[p.Pid] = c;
         }
 
-        // Если игра уже была активна и её процесс ещё жив, не теряем её из-за мигания окна/прав.
+        // Р•СЃР»Рё РёРіСЂР° СѓР¶Рµ Р±С‹Р»Р° Р°РєС‚РёРІРЅР° Рё РµС‘ РїСЂРѕС†РµСЃСЃ РµС‰С‘ Р¶РёРІ, РЅРµ С‚РµСЂСЏРµРј РµС‘ РёР·-Р·Р° РјРёРіР°РЅРёСЏ РѕРєРЅР°/РїСЂР°РІ.
         if (_activeGame != null)
         {
             var existing = raw.FirstOrDefault(p => p.Pid == _activeGame.Pid &&
@@ -451,7 +452,7 @@ public sealed class MemoryEngine
         }
         catch
         {
-            // Используем имя процесса.
+            // РСЃРїРѕР»СЊР·СѓРµРј РёРјСЏ РїСЂРѕС†РµСЃСЃР°.
         }
 
         _friendlyNameCache[key] = name;
@@ -479,8 +480,8 @@ public sealed class MemoryEngine
         {
             if (ct.IsCancellationRequested) break;
 
-            // Автопилот не дёргает один и тот же процесс слишком часто.
-            // После cooldown повторная разгрузка имеет смысл только если рабочий набор заметно вырос обратно.
+            // РђРІС‚РѕРїРёР»РѕС‚ РЅРµ РґС‘СЂРіР°РµС‚ РѕРґРёРЅ Рё С‚РѕС‚ Р¶Рµ РїСЂРѕС†РµСЃСЃ СЃР»РёС€РєРѕРј С‡Р°СЃС‚Рѕ.
+            // РџРѕСЃР»Рµ cooldown РїРѕРІС‚РѕСЂРЅР°СЏ СЂР°Р·РіСЂСѓР·РєР° РёРјРµРµС‚ СЃРјС‹СЃР» С‚РѕР»СЊРєРѕ РµСЃР»Рё СЂР°Р±РѕС‡РёР№ РЅР°Р±РѕСЂ Р·Р°РјРµС‚РЅРѕ РІС‹СЂРѕСЃ РѕР±СЂР°С‚РЅРѕ.
             if (autoTrigger && _lastTrimByPid.TryGetValue(p.Pid, out var last) &&
                 last.Exe.Equals(p.ExeName, StringComparison.OrdinalIgnoreCase))
             {
@@ -496,13 +497,37 @@ public sealed class MemoryEngine
 
             long beforeWs = p.WorkingSetBytes;
             var outcome = SystemInfoService.TrimProcess(p.Pid, p.ExeName);
-            if (outcome.Success)
+            if (outcome.Success && outcome.FreedBytes > 0)
             {
                 trimmed++;
                 freed += outcome.FreedBytes;
                 long afterWs = Math.Max(0, beforeWs - outcome.FreedBytes);
                 RememberTrim(p.Pid, p.ExeName, nowUtc, afterWs);
             }
+            else if (outcome.Success)
+            {
+                // РџСЂРѕС†РµСЃСЃ РѕС‚РІРµС‚РёР» РЅР° trim, РЅРѕ РёР·РјРµСЂРёРјРѕРіРѕ СЃРЅРёР¶РµРЅРёСЏ WS РЅРµ РїРѕР»СѓС‡РёР»Рё.
+                RememberTrim(p.Pid, p.ExeName, nowUtc, beforeWs);
+            }
+        }
+
+        if (ct.IsCancellationRequested)
+        {
+            var cancelledAfter = SystemInfoService.GetMemorySnapshot();
+            return new OptimizationResult
+            {
+                Trigger = trigger,
+                Label = label,
+                TargetName = active?.Name,
+                ProcessesTrimmed = trimmed,
+                WorkingSetFreedBytes = freed,
+                AvailableDeltaBytes = cancelledAfter.AvailableBytes - before.AvailableBytes,
+                StandbyPurgeAttempted = false,
+                StandbyPurged = false,
+                StandbyPurgeStatus = 0,
+                StandbyScope = StandbyPurgeScope.None,
+                Time = DateTime.Now
+            };
         }
 
         bool purgeAttempted = opt.PurgeStandby;
@@ -514,12 +539,14 @@ public sealed class MemoryEngine
             if (autoTrigger)
             {
                 double thresholdGb = active != null ? Math.Max(opt.ThresholdGb, 1.5) : opt.ThresholdGb;
-                bool critical = before.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB;
-                bool standbyCooldownPassed = (nowUtc - _lastStandbyPurgeAt).TotalSeconds >= Math.Max(90, opt.CheckIntervalSeconds * 4);
+                var current = SystemInfoService.GetMemorySnapshot();
+                bool critical = current.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB;
+                bool lowCooldownPassed = (nowUtc - _lastStandbyPurgeAt).TotalSeconds >= Math.Max(90, opt.CheckIntervalSeconds * 4);
+                bool fullCooldownPassed = (nowUtc - _lastStandbyPurgeAt).TotalSeconds >= Math.Max(300, opt.CheckIntervalSeconds * 10);
 
-                // Периодический автопилот очищает только low-priority standby и не чаще, чем раз в 90с/4 интервала.
-                // Это снижает churn кэша: standby — это переподлежащая, но потенциально полезная память.
-                if (standbyCooldownPassed || critical)
+                // РџРµСЂРёРѕРґРёС‡РµСЃРєРёР№ Р°РІС‚РѕРїРёР»РѕС‚ РѕС‡РёС‰Р°РµС‚ С‚РѕР»СЊРєРѕ low-priority standby Рё РЅРµ С‡Р°С‰Рµ, С‡РµРј СЂР°Р· РІ 90СЃ/4 РёРЅС‚РµСЂРІР°Р»Р°.
+                // Р­С‚Рѕ СЃРЅРёР¶Р°РµС‚ churn РєСЌС€Р°: standby вЂ” СЌС‚Рѕ РїРµСЂРµРїРѕРґР»РµР¶Р°С‰Р°СЏ, РЅРѕ РїРѕС‚РµРЅС†РёР°Р»СЊРЅРѕ РїРѕР»РµР·РЅР°СЏ РїР°РјСЏС‚СЊ.
+                if (lowCooldownPassed)
                 {
                     int lowStatus = SystemInfoService.PurgeLowPriorityStandbyList();
                     if (lowStatus == 0)
@@ -539,8 +566,9 @@ public sealed class MemoryEngine
                     purgeAttempted = false;
                 }
 
-                var mid = SystemInfoService.GetMemorySnapshot();
-                if (mid.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB)
+                current = SystemInfoService.GetMemorySnapshot();
+                critical = current.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB;
+                if (critical && fullCooldownPassed)
                 {
                     int fullStatus = SystemInfoService.PurgeStandbyList();
                     if (fullStatus == 0)
@@ -560,10 +588,28 @@ public sealed class MemoryEngine
             }
             else
             {
-                purgeStatus = SystemInfoService.PurgeStandbyList();
-                purged = purgeStatus == 0;
-                purgeScope = StandbyPurgeScope.Full;
-                if (purged) _lastStandbyPurgeAt = nowUtc;
+                // Р СѓС‡РЅС‹Рµ/РёРіСЂРѕРІС‹Рµ РґРµР№СЃС‚РІРёСЏ: РїРѕР»РЅС‹Р№ purge С‚РѕР»СЊРєРѕ РїСЂРё СЂРµР°Р»СЊРЅРѕР№ РЅРµС…РІР°С‚РєРµ РїР°РјСЏС‚Рё.
+                double thresholdGb = active != null ? Math.Max(opt.ThresholdGb, 1.5) : opt.ThresholdGb;
+                var current = SystemInfoService.GetMemorySnapshot();
+                bool critical = current.AvailableBytes < thresholdGb * 0.75 * ByteFormatter.GiB;
+                bool cooldownPassed = (nowUtc - _lastStandbyPurgeAt).TotalSeconds >= Math.Max(120, opt.CheckIntervalSeconds * 6);
+                if (critical && cooldownPassed)
+                {
+                    purgeStatus = SystemInfoService.PurgeStandbyList();
+                    purged = purgeStatus == 0;
+                    purgeScope = StandbyPurgeScope.Full;
+                    if (purged) _lastStandbyPurgeAt = nowUtc;
+                }
+                else
+                {
+                    // РњСЏРіРєРёР№ СЂРµР¶РёРј: С‚РѕР»СЊРєРѕ low-priority standby.
+                    int lowStatus = SystemInfoService.PurgeLowPriorityStandbyList();
+                    purged = lowStatus == 0;
+                    purgeStatus = lowStatus;
+                    purgeScope = StandbyPurgeScope.LowPriority;
+                    if (purged) _lastStandbyPurgeAt = nowUtc;
+                    purgeAttempted = true;
+                }
             }
         }
 
@@ -594,17 +640,17 @@ public sealed class MemoryEngine
 
     private static void AppendBulkLogs(List<LogEntry> logs, OptimizationResult result, string label)
     {
-        string processes = $"{result.ProcessesTrimmed} {ByteFormatter.Plural(result.ProcessesTrimmed, "процесс", "процесса", "процессов")}";
+        string processes = $"{result.ProcessesTrimmed} {ByteFormatter.Plural(result.ProcessesTrimmed, "РїСЂРѕС†РµСЃСЃ", "РїСЂРѕС†РµСЃСЃР°", "РїСЂРѕС†РµСЃСЃРѕРІ")}";
         string cacheSuffix = result.StandbyScope switch
         {
-            StandbyPurgeScope.Full when result.StandbyPurged => " и очищен системный кэш",
-            StandbyPurgeScope.LowPriority when result.StandbyPurged => " и очищен low-priority standby-кэш",
+            StandbyPurgeScope.Full when result.StandbyPurged => " Рё РѕС‡РёС‰РµРЅ СЃРёСЃС‚РµРјРЅС‹Р№ РєСЌС€",
+            StandbyPurgeScope.LowPriority when result.StandbyPurged => " Рё РѕС‡РёС‰РµРЅ low-priority standby-РєСЌС€",
             _ => string.Empty
         };
 
         string delta = result.AvailableDeltaBytes == 0
             ? string.Empty
-            : $" (доступно {(result.AvailableDeltaBytes > 0 ? "+" : "")}{ByteFormatter.Format(result.AvailableDeltaBytes)})";
+            : $" (РґРѕСЃС‚СѓРїРЅРѕ {(result.AvailableDeltaBytes > 0 ? "+" : "")}{ByteFormatter.Format(result.AvailableDeltaBytes)})";
 
         if (result.ProcessesTrimmed > 0 || result.StandbyPurged)
         {
@@ -613,8 +659,8 @@ public sealed class MemoryEngine
                 Time = result.Time,
                 Kind = result.Trigger == OptimizationTrigger.Autopilot ? LogKind.Auto : LogKind.Success,
                 Message = result.ProcessesTrimmed > 0
-                    ? $"{label}: разгружено {processes}, рабочие наборы −{ByteFormatter.Format(result.WorkingSetFreedBytes)}{cacheSuffix}{delta}"
-                    : $"{label}: очищен системный кэш{delta}"
+                    ? $"{label}: СЂР°Р·РіСЂСѓР¶РµРЅРѕ {processes}, СЂР°Р±РѕС‡РёРµ РЅР°Р±РѕСЂС‹ в€’{ByteFormatter.Format(result.WorkingSetFreedBytes)}{cacheSuffix}{delta}"
+                    : $"{label}: РѕС‡РёС‰РµРЅ СЃРёСЃС‚РµРјРЅС‹Р№ РєСЌС€{delta}"
             });
         }
         else
@@ -623,20 +669,20 @@ public sealed class MemoryEngine
             {
                 Time = result.Time,
                 Kind = LogKind.Info,
-                Message = $"{label}: фоновые процессы уже в норме{cacheSuffix}{delta}"
+                Message = $"{label}: С„РѕРЅРѕРІС‹Рµ РїСЂРѕС†РµСЃСЃС‹ СѓР¶Рµ РІ РЅРѕСЂРјРµ{cacheSuffix}{delta}"
             });
         }
 
         if (result.StandbyPurgeAttempted && !result.StandbyPurged)
         {
             string what = result.StandbyScope == StandbyPurgeScope.LowPriority
-                ? "low-priority standby-кэш"
-                : "системный кэш";
+                ? "low-priority standby-РєСЌС€"
+                : "СЃРёСЃС‚РµРјРЅС‹Р№ РєСЌС€";
             logs.Add(new LogEntry
             {
                 Time = result.Time,
                 Kind = LogKind.Warning,
-                Message = $"Не удалось очистить {what} (код 0x{result.StandbyPurgeStatus:X8})"
+                Message = $"РќРµ СѓРґР°Р»РѕСЃСЊ РѕС‡РёСЃС‚РёС‚СЊ {what} (РєРѕРґ 0x{result.StandbyPurgeStatus:X8})"
             });
         }
     }

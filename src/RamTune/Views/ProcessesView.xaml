@@ -11,8 +11,8 @@
         <!-- Header -->
         <Grid Margin="2,4,0,14">
             <StackPanel>
-                    <TextBlock Text="Потребление ОЗУ" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Кто занимает память прямо сейчас. RAMTune сам защищает системные процессы, игры и активное окно."
+                    <TextBlock Text="Процессы" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Кто занимает память прямо сейчас. FrameRAM сама защищает системные процессы, игры и активное окно."
                            Style="{StaticResource PageSubtitle}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -57,7 +57,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <Border Grid.Column="2" Background="#0C1626" BorderBrush="#1A2C46" BorderThickness="1" CornerRadius="10" Padding="11,6"
+            <Border Grid.Column="2" Background="#101B24" BorderBrush="#1A2C46" BorderThickness="1" CornerRadius="10" Padding="11,6"
                     VerticalAlignment="Center" HorizontalAlignment="Right">
                 <TextBlock Text="{Binding ProcessesSummaryText}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
             </Border>
@@ -72,7 +72,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Column headers -->
-                <Border BorderBrush="#152033" BorderThickness="0,0,0,1" Padding="20,12,24,10" Background="#0B1422">
+                <Border BorderBrush="#17242E" BorderThickness="0,0,0,1" Padding="20,12,24,10" Background="#0D151D">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -113,7 +113,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Grid Width="36" Height="36" VerticalAlignment="Center">
-                                        <Border Width="36" Height="36" CornerRadius="10" Background="#142238">
+                                        <Border Width="36" Height="36" CornerRadius="10" Background="#17242F">
                                             <TextBlock Text="{Binding Initial}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>

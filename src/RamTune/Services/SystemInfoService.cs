@@ -225,9 +225,14 @@ public static class SystemInfoService
             if (!NativeMethods.EmptyWorkingSet(h))
                 return new TrimOutcome(false, (long)before.WorkingSetSize, (long)before.WorkingSetSize, "Windows отклонила операцию");
 
-            Thread.Sleep(20);
-            TryGetMemoryCounters(h, out var after);
-            return new TrimOutcome(true, (long)before.WorkingSetSize, (long)after.WorkingSetSize, null);
+            // Give Windows a moment to update counters; if the second read fails, do not over-report "freed".
+            Thread.Sleep(150);
+            if (!TryGetMemoryCounters(h, out var after))
+                after = before;
+
+            long beforeBytes = (long)before.WorkingSetSize;
+            long afterBytes = Math.Min(beforeBytes, (long)after.WorkingSetSize);
+            return new TrimOutcome(true, beforeBytes, afterBytes, null);
         }
         finally
         {

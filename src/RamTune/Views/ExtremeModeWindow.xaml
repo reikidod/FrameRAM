@@ -1,0 +1,149 @@
+﻿<Window x:Class="RamTune.Views.ExtremeModeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Экстремальный режим" Width="660" Height="760" MinWidth="560" MinHeight="620"
+        WindowStartupLocation="CenterOwner" WindowStyle="None" ResizeMode="CanResize"
+        Background="#0B1118" Foreground="#F3F7FD" ShowInTaskbar="False">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Border BorderBrush="#5A6F7E" BorderThickness="1" CornerRadius="16" Background="#121B24" Padding="22">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" MinWidth="0" Margin="0,0,10,0">
+                    <TextBlock Text="ИГРОВАЯ СЕССИЯ" FontSize="10.5" FontWeight="SemiBold" Foreground="#8190A5"/>
+                    <TextBlock Text="Экстремальный режим" FontSize="24" FontWeight="Bold"
+                               Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <TextBlock Text="Перед игрой FrameRAM временно закроет лишние приложения. Системные процессы, игра и выбранные программы не затрагиваются."
+                               FontSize="12.5" Foreground="#A9B6C2" TextWrapping="Wrap" Margin="0,6,0,0" LineHeight="18"/>
+                </StackPanel>
+                <Button Grid.Column="1" Width="30" Height="30" MinWidth="30" MinHeight="30"
+                        Margin="8,0,2,0" Padding="0" HorizontalAlignment="Right"
+                        VerticalAlignment="Top" Background="#192631" Foreground="#A1A7B3"
+                        BorderBrush="#41585A" BorderThickness="1" Click="Close_Click" Cursor="Hand"
+                        ToolTip="Закрыть окно">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="CloseFrame" Width="30" Height="30" CornerRadius="8"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <TextBlock Text="&#x2715;" FontFamily="Segoe UI" FontSize="13"
+                                           Foreground="{TemplateBinding Foreground}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Margin="0,-1,0,0"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="CloseFrame" Property="Background" Value="#273D3A"/>
+                                    <Setter TargetName="CloseFrame" Property="BorderBrush" Value="#8CD1B3"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="CloseFrame" Property="Background" Value="#304C42"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" Background="#16252A" BorderBrush="#36514A" BorderThickness="1"
+                    CornerRadius="11" Padding="12" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="БЕЗОПАСНО И ОБРАТИМО" FontSize="10" FontWeight="Bold" Foreground="#83E2C2"/>
+                    <TextBlock Text="Приложения получают обычный запрос на закрытие (как при закрытии окна). Ничего не завершается принудительно: если есть несохранённые данные, программа сможет попросить сохранить их. После игры FrameRAM восстановит закрытые приложения."
+                               FontSize="11.5" Foreground="#C4CEDB" TextWrapping="Wrap" LineHeight="17" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Grid Grid.Row="2" Margin="0,17,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="ОСТАВИТЬ ЗАПУЩЕННЫМИ" FontSize="10.5" FontWeight="SemiBold" Foreground="#8190A5"/>
+                    <TextBlock Text="Выберите приложения, которые должны остаться открытыми во время игры."
+                               FontSize="12" Foreground="#A1A7B3" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="#102C28" BorderBrush="#315A50" BorderThickness="1"
+                        CornerRadius="9" Padding="9,4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding KeptCountText}" Foreground="#65D6B2" FontSize="11" FontWeight="SemiBold"/>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="3" BorderBrush="#354B4B" BorderThickness="1" CornerRadius="12"
+                    Background="#0E161F" Padding="8" MinHeight="150">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding ProcessOptions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#17232D" BorderBrush="#293C42" BorderThickness="1"
+                                        CornerRadius="9" Padding="10,8" Margin="2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox IsChecked="{Binding IsKept, Mode=TwoWay}" VerticalAlignment="Center"
+                                                  Margin="2,0,10,0" Cursor="Hand"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding FileName}" Foreground="#F3F7FD"
+                                                       FontSize="12.5" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding WindowTitle}" Foreground="#8997AA"
+                                                       FontSize="10.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <StackPanel Grid.Row="4" Margin="0,13,0,0">
+                <TextBlock Text="ДОПОЛНИТЕЛЬНО (через запятую или с новой строки)"
+                           FontSize="10" FontWeight="SemiBold" Foreground="#8190A5"/>
+                <TextBox Text="{Binding AdditionalKeepProcessesText, UpdateSourceTrigger=PropertyChanged}"
+                         Height="62" Margin="0,7,0,0" Padding="11,8" AcceptsReturn="True"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         Background="#0E161F" Foreground="#EAF0F8" BorderBrush="#3C5653"
+                         BorderThickness="1" CaretBrush="#FFFFFF" SelectionBrush="#367C69"
+                         FontSize="12"/>
+                <CheckBox IsChecked="{Binding CloseExplorerWindows}" Margin="0,12,0,0"
+                          Foreground="#D8E0EA" FontSize="12" Content="Закрыть окна Проводника перед игрой"/>
+                <TextBlock Text="Папки Проводника будут открыты снова после восстановления. Сам рабочий стол и оболочка Windows не отключаются."
+                           FontSize="10.5" Foreground="#8794A7" TextWrapping="Wrap" Margin="22,4,0,0"/>
+                <TextBlock Text="Примечание: FrameRAM запоминает запущенные приложения по их exe-файлам. Приложения, которые не закрылись из-за несохранённых данных, останутся открытыми."
+                           FontSize="10.5" Foreground="#8794A7" TextWrapping="Wrap" Margin="22,5,0,0"/>
+            </StackPanel>
+
+            <Grid Grid.Row="5" Margin="0,18,0,0">
+                <TextBlock Text="Во время игры можно вернуть всё одной кнопкой в главном окне или из трея."
+                           FontSize="10.5" Foreground="#7F8C9E" TextWrapping="Wrap" VerticalAlignment="Center"
+                           MaxWidth="360"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Отмена" Width="104" Height="38" Margin="0,0,9,0"
+                            Background="#192631" Foreground="#D4DDE9" BorderBrush="#39524F"
+                            BorderThickness="1" Click="Cancel_Click"/>
+                    <Button Content="Включить режим" Width="148" Height="38"
+                            Background="#39DDA7" Foreground="#061A12" BorderBrush="#39DDA7"
+                            BorderThickness="1" FontWeight="SemiBold" Click="Activate_Click"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

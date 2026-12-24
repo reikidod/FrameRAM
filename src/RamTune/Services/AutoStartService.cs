@@ -1,11 +1,11 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Security.Principal;
 
 namespace RamTune.Services;
 
 /// <summary>
-/// Автозапуск через Планировщик заданий с наивысшими правами: при входе в Windows
-/// FrameRAM стартует свёрнутым в трей и не показывает запрос UAC.
+/// РђРІС‚РѕР·Р°РїСѓСЃРє С‡РµСЂРµР· РџР»Р°РЅРёСЂРѕРІС‰РёРє Р·Р°РґР°РЅРёР№ СЃ РЅР°РёРІС‹СЃС€РёРјРё РїСЂР°РІР°РјРё: РїСЂРё РІС…РѕРґРµ РІ Windows
+/// FrameRAM СЃС‚Р°СЂС‚СѓРµС‚ СЃРІС‘СЂРЅСѓС‚С‹Рј РІ С‚СЂРµР№ Рё РЅРµ РїРѕРєР°Р·С‹РІР°РµС‚ Р·Р°РїСЂРѕСЃ UAC.
 /// </summary>
 public static class AutoStartService
 {
@@ -63,27 +63,27 @@ public static class AutoStartService
         {
             if (!IsAdministrator())
             {
-                error = "требуются права администратора";
+                error = "С‚СЂРµР±СѓСЋС‚СЃСЏ РїСЂР°РІР° Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂР°";
                 return false;
             }
 
             dynamic? scheduler = CreateScheduler();
             if (scheduler == null)
             {
-                error = "Планировщик заданий недоступен";
+                error = "РџР»Р°РЅРёСЂРѕРІС‰РёРє Р·Р°РґР°РЅРёР№ РЅРµРґРѕСЃС‚СѓРїРµРЅ";
                 return false;
             }
             dynamic folder = scheduler.GetFolder("\\");
 
             if (!enabled)
             {
-                try { folder.DeleteTask(TaskName, 0); } catch { /* задачи ещё нет */ }
+                try { folder.DeleteTask(TaskName, 0); } catch { /* Р·Р°РґР°С‡Рё РµС‰С‘ РЅРµС‚ */ }
                 return true;
             }
 
             string path = exePath ?? ExecutablePath;
             dynamic definition = scheduler.NewTask(0);
-            definition.RegistrationInfo.Description = "FrameRAM — игровой автопилот памяти. Запускается свёрнутым в трей.";
+            definition.RegistrationInfo.Description = "FrameRAM вЂ” РёРіСЂРѕРІРѕР№ Р°РІС‚РѕРїРёР»РѕС‚ РїР°РјСЏС‚Рё. Р—Р°РїСѓСЃРєР°РµС‚СЃСЏ СЃРІС‘СЂРЅСѓС‚С‹Рј РІ С‚СЂРµР№.";
             definition.Principal.RunLevel = TaskRunLevelHighest;
             definition.Principal.LogonType = TaskLogonInteractiveToken;
             definition.Settings.Enabled = true;
@@ -134,3 +134,4 @@ public static class AutoStartService
         }
     }
 }
+

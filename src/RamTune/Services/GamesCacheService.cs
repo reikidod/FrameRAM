@@ -46,13 +46,29 @@ public static class GamesCacheService
             var dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
             var json = JsonSerializer.Serialize(result, JsonOptions);
-            string temp = path + ".tmp";
+            string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllText(temp, json, new UTF8Encoding(false));
-            File.Move(temp, path, overwrite: true);
+            try
+            {
+                if (File.Exists(path))
+                {
+                    string backup = path + ".bak";
+                    File.Replace(temp, path, backup, ignoreMetadataErrors: true);
+                    try { if (File.Exists(backup)) File.Delete(backup); } catch { }
+                }
+                else
+                {
+                    File.Move(temp, path);
+                }
+            }
+            catch
+            {
+                File.Move(temp, path, overwrite: true);
+            }
         }
         catch
         {
-            // Кэш игр не критичен для работы приложения.
+            // Cache is not critical for app operation.
         }
     }
 }

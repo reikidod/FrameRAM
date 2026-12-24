@@ -28,6 +28,7 @@ public partial class MainWindow : Window
         viewModel.PageChangeRequested += OnPageChangeRequested;
         viewModel.ToastRequested += ShowToast;
         viewModel.TrayBalloonRequested += OnTrayBalloon;
+        viewModel.ExtremeModeConfigurationRequested += OnExtremeModeConfigurationRequested;
 
         Loaded += OnLoaded;
         StateChanged += OnWindowStateChanged;
@@ -96,6 +97,22 @@ public partial class MainWindow : Window
         };
         page.BeginAnimation(OpacityProperty, fade);
         translate.BeginAnimation(TranslateTransform.YProperty, slide);
+    }
+
+    private async void OnExtremeModeConfigurationRequested()
+    {
+        if (!IsVisible) ShowAndActivate();
+
+        var dialog = new ExtremeModeWindow(
+            ViewModel.GetExtremeModeProcessCandidates(),
+            ViewModel.ExtremeModeKeepProcessNames,
+            ViewModel.ExtremeModeCloseExplorerWindows)
+        {
+            Owner = this
+        };
+
+        if (dialog.ShowDialog() == true)
+            await ViewModel.StartExtremeModeAsync(dialog.KeepProcessNames, dialog.CloseExplorerWindows);
     }
 
     // ------------------------------------------------------------------ window chrome
@@ -173,6 +190,7 @@ public partial class MainWindow : Window
         ViewModel.PageChangeRequested -= OnPageChangeRequested;
         ViewModel.ToastRequested -= ShowToast;
         ViewModel.TrayBalloonRequested -= OnTrayBalloon;
+        ViewModel.ExtremeModeConfigurationRequested -= OnExtremeModeConfigurationRequested;
         ViewModel.Dispose();
         base.OnClosed(e);
         Application.Current.Shutdown();

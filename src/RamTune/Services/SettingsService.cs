@@ -27,28 +27,38 @@ public sealed class SettingsService
     {
         try
         {
-            if (File.Exists(SettingsPath))
+            if (!File.Exists(SettingsPath))
+                return new AppSettings();
+
+            var json = File.ReadAllText(SettingsPath, Encoding.UTF8);
+            var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
+            if (settings != null)
             {
-                var json = File.ReadAllText(SettingsPath, Encoding.UTF8);
-                var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions);
-                if (settings != null)
-                {
-                    settings.Normalize();
-                    return settings;
-                }
+                settings.Normalize();
+                return settings;
             }
         }
-        catch
+        catch (JsonException)
         {
             try
             {
                 if (File.Exists(SettingsPath))
-                    File.Copy(SettingsPath, SettingsPath + ".broken", overwrite: true);
+                    File.Copy(SettingsPath, SettingsPath + ".broken-" + DateTime.UtcNow.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture), overwrite: true);
             }
             catch
             {
                 // ignore
             }
+            return new AppSettings();
+        }
+        catch (IOException)
+        {
+            // Transient I/O error: do not overwrite a possibly valid config with defaults.
+            return new AppSettings();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return new AppSettings();
         }
 
         return new AppSettings();
@@ -61,13 +71,29 @@ public sealed class SettingsService
             settings.Normalize();
             Directory.CreateDirectory(DataDirectory);
             var json = JsonSerializer.Serialize(settings, JsonOptions);
-            var temp = SettingsPath + ".tmp";
+            var temp = SettingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllText(temp, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            File.Move(temp, SettingsPath, overwrite: true);
+            try
+            {
+                if (File.Exists(SettingsPath))
+                {
+                    string backup = SettingsPath + ".bak";
+                    File.Replace(temp, SettingsPath, backup, ignoreMetadataErrors: true);
+                    try { if (File.Exists(backup)) File.Delete(backup); } catch { }
+                }
+                else
+                {
+                    File.Move(temp, SettingsPath);
+                }
+            }
+            catch
+            {
+                File.Move(temp, SettingsPath, overwrite: true);
+            }
         }
         catch
         {
-            // Настройки не должны ронять приложение из-за ошибки диска.
+            // Settings must not crash the app because of disk errors.
         }
     }
 }

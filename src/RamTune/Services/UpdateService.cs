@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -15,6 +16,7 @@ public sealed record UpdateCheckResult(
     string CurrentVersion,
     string? LatestVersion,
     string? DownloadUrl,
+    string? Sha256,
     string Message);
 
 public sealed class UpdateService
@@ -22,6 +24,7 @@ public sealed class UpdateService
     public const string Owner = "reikidod";
     public const string Repo = "FrameRAM";
     private const string AssetName = "FrameRAM.exe";
+    private const long MaxDownloadBytes = 200L * 1024 * 1024;
 
     private static readonly HttpClient Http = new()
     {
@@ -31,6 +34,8 @@ public sealed class UpdateService
     static UpdateService()
     {
         Http.DefaultRequestHeaders.UserAgent.ParseAdd("FrameRAM-Updater");
+        Http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+        Http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
     }
 
     public string CurrentVersion
@@ -48,130 +53,195 @@ public sealed class UpdateService
         var current = CurrentVersion;
         try
         {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+
             var url = $"https://api.github.com/repos/{Owner}/{Repo}/releases/latest";
-            using var resp = await Http.GetAsync(url, ct).ConfigureAwait(false);
+            using var resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+                .ConfigureAwait(false);
+
             if (resp.StatusCode == System.Net.HttpStatusCode.NotFound)
-                return new UpdateCheckResult(false, current, null, null, "Релиз не найден.");
+                return new UpdateCheckResult(false, current, null, null, null, "Опубликованных релизов пока нет.");
 
             resp.EnsureSuccessStatusCode();
-            await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct).ConfigureAwait(false);
+            await using var stream = await resp.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: timeout.Token).ConfigureAwait(false);
             var root = doc.RootElement;
-            var tag = root.TryGetProperty("tag_name", out var tagEl) ? tagEl.GetString() ?? "" : "";
+
+            if ((root.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) ||
+                (root.TryGetProperty("prerelease", out var prerelease) && prerelease.ValueKind == JsonValueKind.True))
+                return new UpdateCheckResult(false, current, null, null, null, "Стабильный релиз не найден.");
+
+            var tag = root.TryGetProperty("tag_name", out var tagEl) ? tagEl.GetString() ?? string.Empty : string.Empty;
             var latest = NormalizeVersion(tag);
+            if (string.IsNullOrWhiteSpace(latest))
+                return new UpdateCheckResult(false, current, null, null, null, "Не удалось определить версию релиза.");
 
             string? download = null;
+            string? sha256 = null;
             if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
             {
-                foreach (var a in assets.EnumerateArray())
+                foreach (var asset in assets.EnumerateArray())
                 {
-                    var name = a.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
-                    var dl = a.TryGetProperty("browser_download_url", out var d) ? d.GetString() : null;
-                    if (dl is null) continue;
-                    if (string.Equals(name, AssetName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        download = dl;
-                        break;
-                    }
-                    if (download is null && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
-                        download = dl;
+                    var name = asset.TryGetProperty("name", out var nameEl) ? nameEl.GetString() ?? string.Empty : string.Empty;
+                    if (!string.Equals(name, AssetName, StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    download = asset.TryGetProperty("browser_download_url", out var urlEl) ? urlEl.GetString() : null;
+                    var digest = asset.TryGetProperty("digest", out var digestEl) ? digestEl.GetString() : null;
+                    if (!string.IsNullOrWhiteSpace(digest) && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                        sha256 = digest["sha256:".Length..];
+                    break;
                 }
             }
 
-            if (string.IsNullOrEmpty(latest))
-                return new UpdateCheckResult(false, current, null, download, "Не удалось определить версию релиза.");
-
             bool update = CompareVersions(current, latest) < 0;
-            if (update && download is not null)
-                return new UpdateCheckResult(true, current, latest, download, $"Доступна версия {latest}.");
-            if (update)
-                return new UpdateCheckResult(true, current, latest, null, $"Доступна версия {latest}, но файл не найден в релизе.");
+            if (!update)
+                return new UpdateCheckResult(false, current, latest, download, sha256, $"Установлена актуальная версия {current}.");
 
-            return new UpdateCheckResult(false, current, latest, download, $"Установлена актуальная версия {current}.");
+            if (string.IsNullOrWhiteSpace(download))
+                return new UpdateCheckResult(true, current, latest, null, null, $"Версия {latest} опубликована, но FrameRAM.exe отсутствует в релизе.");
+
+            if (!Uri.TryCreate(download, UriKind.Absolute, out var assetUri) ||
+                assetUri.Scheme != Uri.UriSchemeHttps ||
+                !string.Equals(assetUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                !assetUri.AbsolutePath.Contains("/releases/download/", StringComparison.OrdinalIgnoreCase))
+                return new UpdateCheckResult(true, current, latest, null, null, "Ссылка на файл обновления не прошла проверку безопасности.");
+
+            if (string.IsNullOrWhiteSpace(sha256) || !Regex.IsMatch(sha256, "^[0-9a-fA-F]{64}$"))
+                return new UpdateCheckResult(true, current, latest, null, null, "GitHub не предоставил SHA-256 файла. Автоматическая установка отменена.");
+
+            return new UpdateCheckResult(true, current, latest, download, sha256,
+                $"Доступно обновление {latest}. Оно будет установлено автоматически.");
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return new UpdateCheckResult(false, current, null, null, null, "Проверка обновлений превысила лимит времени.");
         }
         catch (Exception ex)
         {
-            return new UpdateCheckResult(false, current, null, null, "Не удалось проверить обновления: " + ex.Message);
+            return new UpdateCheckResult(false, current, null, null, null, "Не удалось проверить обновления: " + ex.Message);
         }
     }
 
-    public async Task<(bool Ok, string Message)> DownloadAndApplyAsync(string downloadUrl, CancellationToken ct = default)
+    public async Task<(bool Ok, string Message)> DownloadAndApplyAsync(UpdateCheckResult update, CancellationToken ct = default)
     {
+        string? downloadPath = null;
+        string? helperPath = null;
+        bool hostStarted = false;
         try
         {
+            if (!update.UpdateAvailable ||
+                string.IsNullOrWhiteSpace(update.DownloadUrl) ||
+                string.IsNullOrWhiteSpace(update.Sha256) ||
+                !Regex.IsMatch(update.Sha256, "^[0-9a-fA-F]{64}$"))
+                return (false, "Данные обновления неполные или не прошли проверку.");
+
             var currentExe = Environment.ProcessPath;
             if (string.IsNullOrWhiteSpace(currentExe) || !File.Exists(currentExe))
                 return (false, "Не удалось определить путь к FrameRAM.exe.");
 
-            var updatesDir = Path.Combine(Path.GetTempPath(), "FrameRAM-update");
-            Directory.CreateDirectory(updatesDir);
-            var newExe = Path.Combine(updatesDir, "FrameRAM.new.exe");
-            var script = Path.Combine(updatesDir, "apply-update.cmd");
+            if (!Uri.TryCreate(update.DownloadUrl, UriKind.Absolute, out var downloadUri) ||
+                downloadUri.Scheme != Uri.UriSchemeHttps ||
+                !string.Equals(downloadUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                !downloadUri.AbsolutePath.Contains("/releases/download/", StringComparison.OrdinalIgnoreCase))
+                return (false, "Ссылка на обновление недействительна.");
 
-            using (var resp = await Http.GetAsync(downloadUrl, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
+            var appDirectory = Path.GetDirectoryName(Path.GetFullPath(currentExe))
+                ?? throw new InvalidOperationException("Не удалось определить папку приложения.");
+
+            // Загружаем рядом с приложением, чтобы затем выполнить атомарную замену на том же томе.
+            downloadPath = Path.Combine(appDirectory, $".FrameRAM-{Guid.NewGuid():N}.update");
+            helperPath = Path.Combine(Path.GetTempPath(), $"FrameRAM-UpdateHost-{Guid.NewGuid():N}.exe");
+
+            using (var response = await Http.GetAsync(update.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct)
+                       .ConfigureAwait(false))
             {
-                resp.EnsureSuccessStatusCode();
-                await using var fs = File.Create(newExe);
-                await using var stream = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-                await stream.CopyToAsync(fs, ct).ConfigureAwait(false);
+                response.EnsureSuccessStatusCode();
+                var finalUri = response.RequestMessage?.RequestUri;
+                if (finalUri is null || finalUri.Scheme != Uri.UriSchemeHttps ||
+                    !(string.Equals(finalUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                      string.Equals(finalUri.Host, "release-assets.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+                      string.Equals(finalUri.Host, "objects.githubusercontent.com", StringComparison.OrdinalIgnoreCase)))
+                    return (false, "Сервер перенаправил загрузку на неизвестный адрес.");
+
+                if (response.Content.Headers.ContentLength is long contentLength &&
+                    (contentLength <= 0 || contentLength > MaxDownloadBytes))
+                    return (false, "Размер файла обновления не прошёл проверку.");
+
+                await using var output = new FileStream(downloadPath, FileMode.CreateNew, FileAccess.Write, FileShare.None,
+                    128 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await using var input = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                await input.CopyToAsync(output, ct).ConfigureAwait(false);
+                await output.FlushAsync(ct).ConfigureAwait(false);
             }
 
-            var pid = Environment.ProcessId;
-            var content = $"""
-@echo off
-setlocal
-set "PID={pid}"
-set "SRC={newExe}"
-set "DST={currentExe}"
-:wait
-tasklist /fi "PID eq %PID%" 2>nul | find " %PID% " >nul
-if not errorlevel 1 (
-  timeout /t 1 /nobreak >nul
-  goto wait
-)
-copy /y "%SRC%" "%DST%" >nul
-start "" "%DST%"
-del "%SRC%" >nul 2>nul
-del "%~f0"
-""";
-            await File.WriteAllTextAsync(script, content, ct).ConfigureAwait(false);
+            var downloadedInfo = new FileInfo(downloadPath);
+            if (!downloadedInfo.Exists || downloadedInfo.Length <= 0 || downloadedInfo.Length > MaxDownloadBytes)
+                return (false, "Загруженный файл имеет недопустимый размер.");
 
-            Process.Start(new ProcessStartInfo
+            await using (var verifyStream = File.OpenRead(downloadPath))
             {
-                FileName = script,
-                UseShellExecute = true,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
-            });
+                var actualHash = await SHA256.HashDataAsync(verifyStream, ct).ConfigureAwait(false);
+                var expectedHash = Convert.FromHexString(update.Sha256);
+                if (!CryptographicOperations.FixedTimeEquals(actualHash, expectedHash))
+                    return (false, "SHA-256 обновления не совпадает. Установка отменена.");
+            }
 
-            return (true, "Обновление загружено. Перезапуск...");
+            // Отдельная копия приложения служит скрытым установщиком после завершения основного процесса.
+            File.Copy(currentExe, helperPath, overwrite: false);
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = helperPath,
+                WorkingDirectory = Path.GetTempPath(),
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            };
+            startInfo.ArgumentList.Add("--apply-update");
+            startInfo.ArgumentList.Add(downloadPath);
+            startInfo.ArgumentList.Add(Path.GetFullPath(currentExe));
+            startInfo.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            startInfo.ArgumentList.Add(update.Sha256);
+
+            if (Process.Start(startInfo) is null)
+                throw new InvalidOperationException("Не удалось запустить скрытый установщик обновления.");
+
+            hostStarted = true;
+            return (true, $"FrameRAM {update.LatestVersion} загружен. Приложение перезапустится автоматически.");
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return (false, "Загрузка обновления отменена.");
         }
         catch (Exception ex)
         {
-            return (false, "Ошибка обновления: " + ex.Message);
+            return (false, "Не удалось подготовить обновление: " + ex.Message);
+        }
+        finally
+        {
+            if (!hostStarted)
+            {
+                try { if (downloadPath is not null && File.Exists(downloadPath)) File.Delete(downloadPath); } catch { }
+                try { if (helperPath is not null && File.Exists(helperPath)) File.Delete(helperPath); } catch { }
+            }
         }
     }
 
     internal static string NormalizeVersion(string tag)
     {
-        tag = (tag ?? "").Trim();
+        tag = (tag ?? string.Empty).Trim();
         if (tag.StartsWith("v", StringComparison.OrdinalIgnoreCase)) tag = tag[1..];
-        var m = Regex.Match(tag, @"\d+(\.\d+){0,3}");
-        return m.Success ? m.Value : tag;
+        var match = Regex.Match(tag, @"\d+(\.\d+){1,3}");
+        return match.Success ? match.Value : string.Empty;
     }
 
     internal static int CompareVersions(string a, string b)
     {
-        static int[] Parts(string v) => (v ?? "0").Split('.').Select(p => int.TryParse(p, out var n) ? n : 0).ToArray();
-        var pa = Parts(a);
-        var pb = Parts(b);
-        var len = Math.Max(pa.Length, pb.Length);
-        for (var i = 0; i < len; i++)
-        {
-            var xa = i < pa.Length ? pa[i] : 0;
-            var xb = i < pb.Length ? pb[i] : 0;
-            if (xa != xb) return xa.CompareTo(xb);
-        }
-        return 0;
+        if (!Version.TryParse(NormalizeVersion(a), out var left))
+            left = new Version(0, 0, 0);
+        if (!Version.TryParse(NormalizeVersion(b), out var right))
+            right = new Version(0, 0, 0);
+        return left.CompareTo(right);
     }
 }
