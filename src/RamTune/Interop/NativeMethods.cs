@@ -123,6 +123,16 @@ internal static class NativeMethods
 
     internal static readonly IntPtr INVALID_HANDLE_VALUE = new(-1);
 
+    internal delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool IsWindowVisible(IntPtr hWnd);
+
     [DllImport("user32.dll")]
     internal static extern IntPtr GetForegroundWindow();
 
