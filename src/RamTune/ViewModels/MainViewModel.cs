@@ -1007,7 +1007,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
 
         // Снимок глобальной памяти дешёвый; полный опрос процессов выполняется отдельно и реже.
-        _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_isBackgroundMode ? 10 : 3) };
         _pollTimer.Tick += async (_, _) => await PollAsync();
         _pollTimer.Start();
         await PollAsync();
