@@ -7,6 +7,8 @@ namespace RamTune.ViewModels;
 
 public sealed class ProcessRowViewModel : ObservableObject
 {
+    private static readonly Brush ExcludedCategoryBackground = UiPalette.Semi(UiPalette.Amber.Color, 0x24);
+
     private long _workingSetBytes;
     private string _memoryText = string.Empty;
     private double _sharePercent;
@@ -79,7 +81,7 @@ public sealed class ProcessRowViewModel : ObservableObject
             case ProcessCategory.Foreground:
                 CategoryBg = UiPalette.ForegroundBg; CategoryFg = UiPalette.ForegroundFg; break;
             default:
-                if (info.IsExcluded) { CategoryBg = UiPalette.Semi(UiPalette.Amber.Color, 0x24); CategoryFg = UiPalette.Amber; }
+                if (info.IsExcluded) { CategoryBg = ExcludedCategoryBackground; CategoryFg = UiPalette.Amber; }
                 else { CategoryBg = UiPalette.BackgroundBg; CategoryFg = UiPalette.BackgroundFg; }
                 break;
         }
