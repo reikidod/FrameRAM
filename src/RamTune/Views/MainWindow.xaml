@@ -129,19 +129,17 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="8"/>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Grid.Column="0" Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}"
                                          VerticalAlignment="Center"/>
                                 <TextBlock Grid.Column="1" Text="Автоматический режим"
                                            Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"
                                            Margin="8,0,0,0" MinWidth="0" TextTrimming="CharacterEllipsis"/>
-                                <TextBlock Grid.Column="2" Text="{Binding AutopilotStatusText}"
-                                           Foreground="{Binding AutopilotStatusBrush}" FontSize="10.5"
-                                           Margin="6,0,0,0" HorizontalAlignment="Right"
-                                           VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </Grid>
-                            <TextBlock Margin="16,4,0,0" Text="{Binding AutopilotMiniSummary}"
+                            <TextBlock Margin="16,3,0,0" Text="{Binding AutopilotStatusText}"
+                                       Foreground="{Binding AutopilotStatusBrush}" FontSize="10.5"
+                                       FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock Margin="16,2,0,0" Text="{Binding AutopilotMiniSummary}"
                                        Foreground="{StaticResource TextMutedBrush}" FontSize="10.5"
                                        MinWidth="0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
                                        ToolTip="{Binding AutopilotMiniSummary}"/>
