@@ -80,21 +80,31 @@ public sealed class UpdateService
 
             string? download = null;
             string? sha256 = null;
+            string? checksumUrl = null;
             if (root.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
             {
                 foreach (var asset in assets.EnumerateArray())
                 {
                     var name = asset.TryGetProperty("name", out var nameEl) ? nameEl.GetString() ?? string.Empty : string.Empty;
-                    if (!string.Equals(name, AssetName, StringComparison.OrdinalIgnoreCase))
-                        continue;
+                    var assetUrl = asset.TryGetProperty("browser_download_url", out var urlEl) ? urlEl.GetString() : null;
 
-                    download = asset.TryGetProperty("browser_download_url", out var urlEl) ? urlEl.GetString() : null;
-                    var digest = asset.TryGetProperty("digest", out var digestEl) ? digestEl.GetString() : null;
-                    if (!string.IsNullOrWhiteSpace(digest) && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-                        sha256 = digest["sha256:".Length..];
-                    break;
+                    if (string.Equals(name, AssetName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        download = assetUrl;
+                        var digest = asset.TryGetProperty("digest", out var digestEl) ? digestEl.GetString() : null;
+                        if (!string.IsNullOrWhiteSpace(digest) && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                            sha256 = digest["sha256:".Length..];
+                    }
+                    else if (string.Equals(name, "SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        checksumUrl = assetUrl;
+                    }
                 }
             }
+
+            // Совместимость с релизами и API-ответами, где digest у EXE отсутствует.
+            if (string.IsNullOrWhiteSpace(sha256) && !string.IsNullOrWhiteSpace(checksumUrl))
+                sha256 = await TryGetSha256FromChecksumsAsync(checksumUrl, timeout.Token).ConfigureAwait(false);
 
             int versionComparison = CompareVersions(current, latest);
             if (versionComparison > 0)
@@ -251,12 +261,60 @@ public sealed class UpdateService
         }
     }
 
+    private static async Task<string?> TryGetSha256FromChecksumsAsync(string checksumUrl, CancellationToken ct)
+    {
+        if (!Uri.TryCreate(checksumUrl, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps ||
+            !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+            !uri.AbsolutePath.Contains("/releases/download/", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        try
+        {
+            using var response = await Http.GetAsync(checksumUrl, HttpCompletionOption.ResponseHeadersRead, ct)
+                .ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+
+            var finalUri = response.RequestMessage?.RequestUri;
+            if (finalUri is null || finalUri.Scheme != Uri.UriSchemeHttps ||
+                !(string.Equals(finalUri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(finalUri.Host, "release-assets.githubusercontent.com", StringComparison.OrdinalIgnoreCase) ||
+                  string.Equals(finalUri.Host, "objects.githubusercontent.com", StringComparison.OrdinalIgnoreCase)))
+                return null;
+
+            if (response.Content.Headers.ContentLength is long length && (length <= 0 || length > 32 * 1024))
+                return null;
+
+            var text = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+            if (text.Length > 32 * 1024)
+                return null;
+
+            foreach (var line in text.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var match = Regex.Match(line, @"^\\s*(?<hash>[0-9a-fA-F]{64})\\s+\\*?FrameRAM\\.exe\\s*$",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+                if (match.Success)
+                    return match.Groups["hash"].Value;
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            // Отсутствующий или некорректный checksum-файл не должен приводить к установке без проверки.
+        }
+
+        return null;
+    }
+
     internal static string NormalizeVersion(string tag)
     {
         tag = (tag ?? string.Empty).Trim();
-        if (tag.StartsWith("v", StringComparison.OrdinalIgnoreCase)) tag = tag[1..];
-        var match = Regex.Match(tag, @"\d+(\.\d+){1,3}");
-        return match.Success ? match.Value : string.Empty;
+        var match = Regex.Match(tag, @"^v?(?<version>\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)$",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return match.Success ? match.Groups["version"].Value : string.Empty;
     }
 
     internal static int CompareVersions(string a, string b)
