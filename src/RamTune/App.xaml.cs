@@ -415,6 +415,7 @@ public partial class App : Application
         int parentPid = args.Length > 3 && int.TryParse(args[3], out var parsedPid) ? parsedPid : -1;
         string helperPath = Environment.ProcessPath ?? string.Empty;
         string? backup = null;
+        System.Diagnostics.Process? updatedProcess = null;
 
         try
         {
@@ -469,15 +470,43 @@ public partial class App : Application
                 start.ArgumentList.Add(helperPath);
                 start.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
 
-                var restarted = System.Diagnostics.Process.Start(start);
-                if (restarted is null)
+                updatedProcess = System.Diagnostics.Process.Start(start);
+                if (updatedProcess is null)
                     throw new InvalidOperationException("Windows не запустила обновлённое приложение.");
 
-                await Task.Delay(750);
+                // Не удаляем резервную копию только потому, что CreateProcess вернул PID.
+                // Ждём, пока WPF создаст главное окно, либо пока процесс завершится с ошибкой.
+                var startupDeadline = DateTime.UtcNow.AddSeconds(30);
+                bool mainWindowReady = false;
+                while (DateTime.UtcNow < startupDeadline)
+                {
+                    if (updatedProcess.HasExited)
+                        break;
+
+                    updatedProcess.Refresh();
+                    if (updatedProcess.MainWindowHandle != IntPtr.Zero)
+                    {
+                        mainWindowReady = true;
+                        break;
+                    }
+
+                    await Task.Delay(250);
+                }
+
+                if (!mainWindowReady)
+                    throw new InvalidOperationException("Обновлённое приложение не создало главное окно за 30 секунд.");
+
                 try { if (File.Exists(backup)) File.Delete(backup); } catch { }
             }
             catch
             {
+                try
+                {
+                    if (updatedProcess is { HasExited: false })
+                        updatedProcess.Kill(entireProcessTree: true);
+                }
+                catch { }
+
                 if (File.Exists(backup))
                     File.Move(backup, fullTarget, overwrite: true);
                 throw;
@@ -490,7 +519,7 @@ public partial class App : Application
                 string logDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
                 Directory.CreateDirectory(logDir);
                 await File.AppendAllTextAsync(Path.Combine(logDir, "update.log"),
-                    $"[{DateTimeOffset.Now:O}] Update failed: {ex}\\r\\n");
+                    $"[{DateTimeOffset.Now:O}] Update failed: {ex}\r\n");
             }
             catch { }
 
@@ -509,6 +538,7 @@ public partial class App : Application
         }
         finally
         {
+            updatedProcess?.Dispose();
             try { if (!string.IsNullOrWhiteSpace(source) && File.Exists(source)) File.Delete(source); } catch { }
             Shutdown();
         }
