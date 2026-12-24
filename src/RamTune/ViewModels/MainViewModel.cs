@@ -43,6 +43,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _engineOptionsDirty = true;
     private bool _evaluationBusy;
     private bool _actionBusy;
+    private bool _isBackgroundMode;
     private bool _disposed;
     private bool _initialized;
     private string _activeAction = string.Empty;
@@ -973,6 +974,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     // ------------------------------------------------------------------ initialization & polling
 
+    public void SetBackgroundMode(bool enabled)
+    {
+        if (_isBackgroundMode == enabled) return;
+        _isBackgroundMode = enabled;
+        if (_pollTimer != null)
+            _pollTimer.Interval = TimeSpan.FromSeconds(enabled ? 10 : 3);
+    }
+
     public async Task InitializeAsync()
     {
         if (_initialized) return;
@@ -1116,7 +1125,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             var nowUtc = DateTime.UtcNow;
-            int fullRefreshSeconds = CurrentPage == AppPage.Processes ? 5 : AutopilotEnabled ? Math.Clamp(CheckIntervalSeconds, 5, 60) : 30;
+            int fullRefreshSeconds = _isBackgroundMode
+                ? (AutopilotEnabled ? Math.Clamp(CheckIntervalSeconds, 10, 60) : 60)
+                : CurrentPage == AppPage.Processes ? 5
+                : AutopilotEnabled ? Math.Clamp(CheckIntervalSeconds, 5, 60) : 30;
             bool fullRefreshDue = _forceFullRefresh ||
                 _lastFullEvaluationUtc == DateTime.MinValue ||
                 (nowUtc - _lastFullEvaluationUtc).TotalSeconds >= fullRefreshSeconds;
