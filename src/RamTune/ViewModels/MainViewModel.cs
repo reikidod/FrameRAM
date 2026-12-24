@@ -123,7 +123,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         });
         OptimizeNowCommand = new AsyncRelayCommand(() => RunManualActionAsync("optimize", (opt, ct) => _engine.OptimizeNowAsync(opt, ct)));
         BoostNowCommand = new AsyncRelayCommand(() => RunManualActionAsync("boost", (opt, ct) => _engine.BoostNowAsync(opt, ct)));
-        RefreshCommand = new RelayCommand(() => _ = ForceRefreshAsync());
+        RefreshCommand = new RelayCommand(() => { _forceFullRefresh = true; _ = ForceRefreshAsync(); });
         TrimProcessCommand = new RelayCommand(p => _ = TrimProcessAsync(p as ProcessRowViewModel), p => p is ProcessRowViewModel && !_actionBusy);
         AddGameCommand = new RelayCommand(AddGame);
         RemoveGameCommand = new RelayCommand(RemoveGame, p => p is GameItemViewModel { CanRemove: true } && !_actionBusy);
@@ -194,7 +194,11 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (CurrentPage == page)
         {
-            if (page == AppPage.Processes) _ = ForceRefreshAsync();
+            if (page == AppPage.Processes)
+            {
+                _forceFullRefresh = true;
+                _ = ForceRefreshAsync();
+            }
             return;
         }
         CurrentPage = page;
