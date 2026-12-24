@@ -1061,7 +1061,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CommandManager.InvalidateRequerySuggested();
         try
         {
-            var result = await _gamesScanner.ScanAsync(_cts.Token);
+            var result = await _gamesScanner.ScanAsync(_cts.Token, includeDeepDriveScan: manual);
             if (_disposed) return;
             _installedGames = result.Games;
             _lastGameScanAt = result.ScannedAt;
