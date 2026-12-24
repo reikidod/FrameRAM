@@ -123,18 +123,28 @@
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Grid.Column="0" Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}"
+                                         VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="Автоматический режим"
+                                           Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"
+                                           Margin="8,0,0,0" MinWidth="0" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                            <Grid Margin="0,5,0,0">
+                                <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" MinWidth="0" Margin="0,0,8,0">
-                                    <Ellipse Width="8" Height="8" Fill="{Binding AutopilotStatusBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Автоматический режим" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold"
-                                               Margin="8,0,0,0" TextTrimming="CharacterEllipsis"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="1" Text="{Binding AutopilotStatusText}" Foreground="{Binding AutopilotStatusBrush}" FontSize="11.5"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                <TextBlock Grid.Column="0" Text="{Binding AutopilotMiniSummary}"
+                                           Foreground="{StaticResource TextMutedBrush}" FontSize="11"
+                                           MinWidth="0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding AutopilotStatusText}"
+                                           Foreground="{Binding AutopilotStatusBrush}" FontSize="11"
+                                           Margin="8,0,0,0" HorizontalAlignment="Right"
+                                           VerticalAlignment="Center" FontWeight="SemiBold"/>
                             </Grid>
-                            <TextBlock Text="{Binding AutopilotMiniSummary}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,6,0,0"/>
                             <Border Height="1" Background="#20313B" Margin="0,11,0,10"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
