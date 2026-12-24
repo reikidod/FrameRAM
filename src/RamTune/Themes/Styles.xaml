@@ -322,7 +322,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="{TemplateBinding Background}">
+                    <!-- Keep the close-button hover surface inside the rounded top-right window corner. -->
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                            CornerRadius="0,11,0,0" ClipToBounds="True">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
