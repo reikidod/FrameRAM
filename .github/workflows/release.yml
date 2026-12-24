@@ -89,6 +89,7 @@ jobs:
           "Verified $($exe.Length) bytes, SHA-256 $hash"
 
       # A queued build must not publish an older snapshot after newer main commits.
+      # Only the current main revision is allowed to create the versioned release.
       - name: Check that this is the latest main commit
         id: head
         shell: pwsh
