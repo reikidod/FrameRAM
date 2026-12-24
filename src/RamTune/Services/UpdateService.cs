@@ -289,9 +289,9 @@ public sealed class UpdateService
             if (text.Length > 32 * 1024)
                 return null;
 
-            foreach (var line in text.Split(new[] { '\\r', '\\n' }, StringSplitOptions.RemoveEmptyEntries))
+            foreach (var line in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
             {
-                var match = Regex.Match(line, @"^\\s*(?<hash>[0-9a-fA-F]{64})\\s+\\*?FrameRAM\\.exe\\s*$",
+                var match = Regex.Match(line, @"^\s*(?<hash>[0-9a-fA-F]{64})\s+\*?FrameRAM\.exe\s*$",
                     RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
                 if (match.Success)
                     return match.Groups["hash"].Value;
@@ -312,7 +312,7 @@ public sealed class UpdateService
     internal static string NormalizeVersion(string tag)
     {
         tag = (tag ?? string.Empty).Trim();
-        var match = Regex.Match(tag, @"^v?(?<version>\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)$",
+        var match = Regex.Match(tag, @"^v?(?<version>\d+\.\d+\.\d+(?:\.\d+)?)$",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         return match.Success ? match.Groups["version"].Value : string.Empty;
     }
