@@ -103,7 +103,8 @@ public sealed class UpdateService
             }
 
             // Совместимость с релизами и API-ответами, где digest у EXE отсутствует.
-            if (string.IsNullOrWhiteSpace(sha256) && !string.IsNullOrWhiteSpace(checksumUrl))
+            if ((string.IsNullOrWhiteSpace(sha256) || !Regex.IsMatch(sha256, "^[0-9a-fA-F]{64}$")) &&
+                !string.IsNullOrWhiteSpace(checksumUrl))
                 sha256 = await TryGetSha256FromChecksumsAsync(checksumUrl, timeout.Token).ConfigureAwait(false);
 
             int versionComparison = CompareVersions(current, latest);
