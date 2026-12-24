@@ -88,8 +88,20 @@ jobs:
           "$hash  FrameRAM.exe" | Set-Content "publish/SHA256SUMS.txt" -Encoding ascii
           "Verified $($exe.Length) bytes, SHA-256 $hash"
 
+      - name: Check that this is the latest main commit
+        id: head
+        shell: pwsh
+        run: |
+          $remote = git ls-remote origin refs/heads/main
+          $mainSha = ($remote -split '\s+')[0]
+          $isLatest = $mainSha -eq $env:GITHUB_SHA
+          "is_latest=$($isLatest.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+          if (-not $isLatest) {
+            Write-Host "A newer main commit exists. This run will verify the build but will not publish a stale release."
+          }
+
       - name: Publish GitHub Release
-        if: steps.version.outputs.release_exists != 'true'
+        if: steps.version.outputs.release_exists != 'true' && steps.head.outputs.is_latest == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
