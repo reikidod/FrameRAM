@@ -53,6 +53,17 @@ jobs:
           }
           $global:LASTEXITCODE = 0
 
+      - name: Validate legacy migration script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("tools/Update-FrameRAM.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            throw "Legacy migration script contains PowerShell syntax errors."
+          }
+
       - name: Restore
         run: dotnet restore src/RamTune/RamTune.csproj
 
