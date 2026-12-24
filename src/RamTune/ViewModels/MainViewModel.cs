@@ -37,6 +37,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private ActiveGameInfo? _activeGame;
     private IReadOnlyList<ProcessInfo> _latestProcesses = Array.Empty<ProcessInfo>();
     private DateTime _lastProcessUiUtc = DateTime.MinValue;
+    private DateTime _lastFullEvaluationUtc = DateTime.MinValue;
+    private bool _forceFullRefresh = true;
+    private EngineOptions? _cachedEngineOptions;
+    private bool _engineOptionsDirty = true;
     private bool _evaluationBusy;
     private bool _actionBusy;
     private bool _disposed;
@@ -197,6 +201,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (page == AppPage.Processes)
         {
             _lastProcessUiUtc = DateTime.MinValue;
+            _forceFullRefresh = true;
             SyncProcessRows(forceRebuild: true);
             _ = ForceRefreshAsync();
         }
@@ -307,6 +312,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!SetProperty(ref _autopilotEnabled, value)) return;
             _settings.AutopilotEnabled = value;
+            InvalidateEngineOptions();
             SaveSettings();
             AddLog(new LogEntry
             {
@@ -325,6 +331,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             double normalized = Math.Clamp(Math.Round(value * 4) / 4, 0.5, 4.0);
             if (!SetProperty(ref _thresholdGb, normalized)) return;
             _settings.ThresholdGb = normalized;
+            InvalidateEngineOptions();
             SaveSettings();
             RaiseMemoryDependents();
             RaiseSettingsDependents();
@@ -339,6 +346,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             int normalized = Math.Clamp(value, 5, 60);
             if (!SetProperty(ref _checkIntervalSeconds, normalized)) return;
             _settings.CheckIntervalSeconds = normalized;
+            InvalidateEngineOptions();
             SaveSettings();
             RaiseSettingsDependents();
         }
@@ -351,6 +359,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!SetProperty(ref _autoGameBoostEnabled, value)) return;
             _settings.AutoGameBoost = value;
+            InvalidateEngineOptions();
             SaveSettings();
             RaiseSettingsDependents();
         }
@@ -363,6 +372,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             if (!SetProperty(ref _purgeStandbyEnabled, value)) return;
             _settings.PurgeStandby = value;
+            InvalidateEngineOptions();
             SaveSettings();
             RaiseSettingsDependents();
         }
@@ -426,6 +436,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!SetProperty(ref _excludedProcessesText, value ?? string.Empty)) return;
             var parsed = ParseExcluded(_excludedProcessesText);
             _settings.ExcludedProcesses = parsed;
+            InvalidateEngineOptions();
             SaveSettings();
             OnPropertyChanged(nameof(ExclusionSummaryText));
         }
@@ -986,7 +997,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
         }
 
-        _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        // Снимок глобальной памяти дешёвый; полный опрос процессов выполняется отдельно и реже.
+        _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
         _pollTimer.Tick += async (_, _) => await PollAsync();
         _pollTimer.Start();
         await PollAsync();
@@ -1004,25 +1016,39 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (!_disposed) ApplyReport(report);
     }
 
-    private EngineOptions BuildOptions() => new()
+    private void InvalidateEngineOptions()
     {
-        AutopilotEnabled = AutopilotEnabled,
-        ThresholdGb = ThresholdGb,
-        AutoGameBoost = AutoGameBoostEnabled,
-        PurgeStandby = PurgeStandbyEnabled,
-        CheckIntervalSeconds = CheckIntervalSeconds,
-        BackgroundMinMb = _settings.BackgroundMinMb,
-        GameBackgroundMinMb = _settings.GameBackgroundMinMb,
-        ExcludedProcesses = _settings.ExcludedProcesses.ToArray(),
-        InstalledGames = _installedGames.Select(g => new GameDefinition
+        _engineOptionsDirty = true;
+        _forceFullRefresh = true;
+    }
+
+    private EngineOptions BuildOptions()
+    {
+        if (!_engineOptionsDirty && _cachedEngineOptions != null)
+            return _cachedEngineOptions;
+
+        _cachedEngineOptions = new EngineOptions
         {
-            Name = g.Name, Executable = g.Executable, InstallPath = g.InstallPath, Source = g.Source, IsBuiltIn = false
-        }).ToArray(),
-        CustomGames = _settings.CustomGames.Select(g => new GameDefinition
-        {
-            Name = g.Name, Executable = g.Executable, IsBuiltIn = false, InstallPath = g.InstallPath, Source = GameSources.Manual
-        }).ToArray()
-    };
+            AutopilotEnabled = AutopilotEnabled,
+            ThresholdGb = ThresholdGb,
+            AutoGameBoost = AutoGameBoostEnabled,
+            PurgeStandby = PurgeStandbyEnabled,
+            CheckIntervalSeconds = CheckIntervalSeconds,
+            BackgroundMinMb = _settings.BackgroundMinMb,
+            GameBackgroundMinMb = _settings.GameBackgroundMinMb,
+            ExcludedProcesses = _settings.ExcludedProcesses.ToArray(),
+            InstalledGames = _installedGames.Select(g => new GameDefinition
+            {
+                Name = g.Name, Executable = g.Executable, InstallPath = g.InstallPath, Source = g.Source, IsBuiltIn = false
+            }).ToArray(),
+            CustomGames = _settings.CustomGames.Select(g => new GameDefinition
+            {
+                Name = g.Name, Executable = g.Executable, IsBuiltIn = false, InstallPath = g.InstallPath, Source = GameSources.Manual
+            }).ToArray()
+        };
+        _engineOptionsDirty = false;
+        return _cachedEngineOptions;
+    }
 
     private async Task ScanGamesAsync(bool manual)
     {
@@ -1039,6 +1065,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_disposed) return;
             _installedGames = result.Games;
             _lastGameScanAt = result.ScannedAt;
+            InvalidateEngineOptions();
             if (!_previewMode)
                 GamesCacheService.Save(_settingsService.GamesCachePath, result);
 
@@ -1088,6 +1115,21 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _evaluationBusy = true;
         try
         {
+            var nowUtc = DateTime.UtcNow;
+            int fullRefreshSeconds = CurrentPage == AppPage.Processes ? 5 : 15;
+            bool fullRefreshDue = _forceFullRefresh ||
+                _lastFullEvaluationUtc == DateTime.MinValue ||
+                (nowUtc - _lastFullEvaluationUtc).TotalSeconds >= fullRefreshSeconds;
+
+            if (!fullRefreshDue)
+            {
+                var lightweightSnapshot = await Task.Run(SystemInfoService.GetMemorySnapshot, _cts.Token);
+                if (!_disposed) ApplySnapshot(lightweightSnapshot);
+                return;
+            }
+
+            _forceFullRefresh = false;
+            _lastFullEvaluationUtc = nowUtc;
             var report = await _engine.EvaluateAsync(BuildOptions(), _cts.Token);
             if (_disposed) return;
             ApplyReport(report);
@@ -1215,6 +1257,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             Name = name, Executable = exeName, IsBuiltIn = false, Source = GameSources.Manual, InstallPath = installDir
         });
+        InvalidateEngineOptions();
         SaveSettings();
         if (!string.IsNullOrEmpty(_gameSearchText))
         {
@@ -1232,6 +1275,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (parameter is not GameItemViewModel game || !game.CanRemove) return;
         var stored = _settings.CustomGames.FirstOrDefault(g => g.Executable.Equals(game.Executable, StringComparison.OrdinalIgnoreCase));
         if (stored != null) _settings.CustomGames.Remove(stored);
+        InvalidateEngineOptions();
         SaveSettings();
         RebuildGames();
         AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Игра «{game.Name}» удалена из списка" });
