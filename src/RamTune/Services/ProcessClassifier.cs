@@ -163,10 +163,13 @@ public static class ProcessClassifier
             bool isRamTune = self || norm.Equals("frameram", StringComparison.OrdinalIgnoreCase) || norm.Equals("ramtune", StringComparison.OrdinalIgnoreCase);
             bool ancestor = ancestors.Contains(p.Pid);
             bool critical = CriticalNames.Contains(norm);
+            bool unknownPath = string.IsNullOrWhiteSpace(p.Path);
             bool windowsPath = IsUnderWindowsDirectory(p.Path);
 
             ProcessCategory category;
-            if (isRamTune || ancestor || critical || windowsPath)
+            // Не разгружаем процесс, если не удалось проверить его путь: это безопаснее,
+            // чем считать неизвестный процесс обычным фоновым приложением.
+            if (isRamTune || ancestor || critical || windowsPath || unknownPath)
                 category = ProcessCategory.System;
             else if (gamePids.Contains(p.Pid))
                 category = ProcessCategory.Game;
@@ -180,7 +183,10 @@ public static class ProcessClassifier
             switch (category)
             {
                 case ProcessCategory.System:
-                    reason = isRamTune ? "Процесс FrameRAM" : ancestor ? "Связан с FrameRAM" : "Системный процесс Windows";
+                    reason = isRamTune ? "Процесс FrameRAM" :
+                             ancestor ? "Связан с FrameRAM" :
+                             unknownPath ? "Не удалось проверить расположение процесса" :
+                             "Системный процесс Windows";
                     canTrim = false;
                     break;
                 case ProcessCategory.Game:
