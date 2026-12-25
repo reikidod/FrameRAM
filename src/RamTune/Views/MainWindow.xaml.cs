@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly TrayIconService? _tray;
     private bool _exitRequested;
     private bool _trayHintShown;
+    private bool _hasInitialReveal;
     private DispatcherTimer? _toastTimer;
 
     public MainViewModel ViewModel { get; }
@@ -24,6 +25,7 @@ public partial class MainWindow : Window
     {
         ViewModel = viewModel;
         InitializeComponent();
+        Opacity = 0;
         DataContext = viewModel;
 
         viewModel.PageChangeRequested += OnPageChangeRequested;
@@ -55,8 +57,21 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         UpdateNavSelection(ViewModel.CurrentPage);
-        Motion.RevealWindow(this, RootBorder, durationMilliseconds: 260, offsetY: 8, startScale: 0.988);
-        Motion.RevealElement(OverviewPage, durationMilliseconds: 230, offsetY: 8, startScale: 0.992);
+        if (IsVisible && !_hasInitialReveal) RevealMainWindow();
+    }
+
+    private void RevealMainWindow()
+    {
+        _hasInitialReveal = true;
+        Motion.RevealWindow(this, RootBorder, durationMilliseconds: 235, offsetY: 7, startScale: 0.99);
+        FrameworkElement activePage = ViewModel.CurrentPage switch
+        {
+            AppPage.Games => GamesPage,
+            AppPage.Processes => ProcessesPage,
+            AppPage.Settings => SettingsPage,
+            _ => OverviewPage
+        };
+        Motion.RevealElement(activePage, durationMilliseconds: 205, offsetY: 6, startScale: 0.995);
     }
 
     private void OnPageChangeRequested(AppPage page)
@@ -123,8 +138,11 @@ public partial class MainWindow : Window
 
     public void ShowAndActivate()
     {
+        bool wasHidden = !IsVisible;
+        bool hadRevealedBeforeShow = _hasInitialReveal;
         ViewModel.SetBackgroundMode(false);
-        if (!IsVisible) Show();
+        if (wasHidden) Show();
+        if (wasHidden && (hadRevealedBeforeShow || !_hasInitialReveal)) RevealMainWindow();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
         Topmost = true;

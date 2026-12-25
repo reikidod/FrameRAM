@@ -18,6 +18,13 @@ public static class Motion
         ArgumentNullException.ThrowIfNull(window);
         ArgumentNullException.ThrowIfNull(surface);
         var duration = TimeSpan.FromMilliseconds(Math.Clamp(durationMilliseconds, 80, 800));
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            window.Opacity = 1;
+            surface.Opacity = 1;
+            surface.RenderTransform = Transform.Identity;
+            return;
+        }
         window.Opacity = 0;
         PrepareTransform(surface, offsetY, startScale, duration);
         window.BeginAnimation(UIElement.OpacityProperty, Fade(duration));
@@ -28,6 +35,12 @@ public static class Motion
     {
         ArgumentNullException.ThrowIfNull(element);
         var duration = TimeSpan.FromMilliseconds(Math.Clamp(durationMilliseconds, 80, 800));
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            element.Opacity = 1;
+            element.RenderTransform = Transform.Identity;
+            return;
+        }
         element.Opacity = 0;
         PrepareTransform(element, offsetY, startScale, duration);
         element.BeginAnimation(UIElement.OpacityProperty, Fade(duration));

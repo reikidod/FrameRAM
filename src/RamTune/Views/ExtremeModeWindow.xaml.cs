@@ -89,6 +89,7 @@ public partial class ExtremeModeWindow : Window, INotifyPropertyChanged
         bool closeExplorerWindows)
     {
         InitializeComponent();
+        Opacity = 0;
         Loaded += (_, _) => Motion.RevealWindow(this, DialogSurface,
             durationMilliseconds: 240, offsetY: 10, startScale: 0.986);
 

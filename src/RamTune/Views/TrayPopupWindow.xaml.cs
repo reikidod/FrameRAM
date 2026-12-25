@@ -22,6 +22,7 @@ public partial class TrayPopupWindow : Window
         _exitApplication = exitApplication;
 
         InitializeComponent();
+        Opacity = 0;
         DataContext = viewModel;
     }
 
@@ -77,7 +78,7 @@ public partial class TrayPopupWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        Motion.RevealElement(RootCard, durationMilliseconds: 170, offsetY: 7, startScale: 0.99);
+        Motion.RevealWindow(this, RootCard, durationMilliseconds: 175, offsetY: 7, startScale: 0.99);
     }
 
     private void Window_Deactivated(object? sender, EventArgs e) => CloseFlyout();
