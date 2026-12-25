@@ -994,7 +994,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_rowCache.TryGetValue(info.Pid, out var row))
             {
                 row.Update(info, maxWs);
-            row.SetProtectionState(IsProcessProtected(info.ExeName));
+                row.SetProtectionState(IsProcessProtected(info.ExeName));
             }
             else
             {

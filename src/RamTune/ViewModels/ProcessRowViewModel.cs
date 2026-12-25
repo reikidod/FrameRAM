@@ -40,7 +40,12 @@ public sealed class ProcessRowViewModel : ObservableObject
     public bool IsProtected
     {
         get => _isProtected;
-        private set { if (SetProperty(ref _isProtected, value)) OnPropertyChanged(nameof(ProtectionLabel)); }
+        private set
+        {
+            if (!SetProperty(ref _isProtected, value)) return;
+            OnPropertyChanged(nameof(ProtectionLabel));
+            OnPropertyChanged(nameof(ProtectionTooltip));
+        }
     }
     public string ProtectionLabel => IsProtected ? "Защищён" : "Защитить";
     public string ProtectionTooltip => IsProtected
