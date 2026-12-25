@@ -929,7 +929,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             int total = _latestProcesses.Count;
             int trimmable = _latestProcesses.Count(p => p.CanTrim);
             if (total == 0) return "Процессы загружаются…";
-            if (!string.IsNullOrWhiteSpace(_processSearchText))
+            if (!string.IsNullOrWhiteSpace(_processSearchText) || _processFilter != "Все")
                 return $"Показано {FilteredProcesses.Count} из {total} · можно разгрузить: {trimmable}";
             return $"{total} {ByteFormatter.Plural(total, "процесс", "процесса", "процессов")} · можно разгрузить: {trimmable}";
         }
