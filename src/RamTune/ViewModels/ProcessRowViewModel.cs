@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media;
 using RamTune.Models;
 using RamTune.Services;
@@ -23,7 +24,7 @@ public sealed class ProcessRowViewModel : ObservableObject
     private bool _isProtected;
     private readonly string? _iconPath;
     private ImageSource? _icon;
-    private bool _iconLoaded;
+    private int _iconLoadStarted;
 
     public int Pid { get; }
     public string Name { get; }
@@ -33,8 +34,38 @@ public sealed class ProcessRowViewModel : ObservableObject
     {
         get
         {
-            if (!_iconLoaded) { _iconLoaded = true; _icon = IconLoader.Get(_iconPath, ExeName); }
+            if (_icon is null && System.Threading.Interlocked.Exchange(ref _iconLoadStarted, 1) == 0)
+                _ = LoadIconAsync();
             return _icon;
+        }
+    }
+
+    private async System.Threading.Tasks.Task LoadIconAsync()
+    {
+        ImageSource? loaded;
+        try
+        {
+            loaded = await System.Threading.Tasks.Task.Run(() => IconLoader.Get(_iconPath, ExeName))
+                .ConfigureAwait(false);
+        }
+        catch
+        {
+            return;
+        }
+
+        try
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is null || dispatcher.HasShutdownStarted) return;
+            dispatcher.BeginInvoke(new Action(() =>
+            {
+                _icon = loaded;
+                OnPropertyChanged(nameof(Icon));
+            }));
+        }
+        catch
+        {
+            // The row can be discarded while its icon is loading during shutdown.
         }
     }
     public bool IsProtected

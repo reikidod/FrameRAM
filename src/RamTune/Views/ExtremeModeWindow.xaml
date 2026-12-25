@@ -95,7 +95,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsKept, Mode=TwoWay}" VerticalAlignment="Center"
+                                        <CheckBox IsChecked="{Binding IsKept, Mode=TwoWay}" VerticalAlignment="Center"
                                                   Margin="2,0,10,0" Cursor="Hand"/>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding FileName}" Foreground="#F3F7FD"
@@ -120,11 +120,8 @@
                          Background="#0E161F" Foreground="#EAF0F8" BorderBrush="#3C5653"
                          BorderThickness="1" CaretBrush="#FFFFFF" SelectionBrush="#367C69"
                          FontSize="12"/>
-                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding CloseExplorerWindows}" VerticalAlignment="Center"/>
-                    <TextBlock Text="Закрыть открытые окна Проводника на время игры" Foreground="#D8E0EA"
-                               FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"/>
-                </StackPanel>
+                <CheckBox IsChecked="{Binding CloseExplorerWindows}" Margin="0,12,0,0"
+                          Foreground="#D8E0EA" FontSize="12" Content="Закрыть открытые окна Проводника на время игры"/>
                 <TextBlock Text="Панель задач и оболочка Windows останутся доступны. Открытые папки будут снова открыты при восстановлении."
                            FontSize="10.5" Foreground="#8794A7" TextWrapping="Wrap" Margin="22,4,0,0"/>
                 <TextBlock Text="При возврате FrameRAM запускает exe-файлы заново. Документы и специальные аргументы запуска не восстанавливаются — такие приложения лучше оставить включёнными."

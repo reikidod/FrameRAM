@@ -26,7 +26,7 @@ public static class IconLoader
                 if (icon != null)
                 {
                     var source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, System.Windows.Int32Rect.Empty,
-                        BitmapSizeOptions.FromEmptyOptions());
+                        BitmapSizeOptions.FromWidthAndHeight(32, 32));
                     source.Freeze();
                     loaded = source;
                 }

@@ -54,7 +54,42 @@
             <Setter Property="FontSize" Value="10.5"/>
         </Style>
 
-
+        <Style x:Key="TrayAutopilotToggle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#DCE5F0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Row" Background="#121D26" BorderBrush="#2B3D47"
+                                BorderThickness="1" CornerRadius="11" Padding="12,10">
+                            <DockPanel LastChildFill="True">
+                                <Border x:Name="Track" DockPanel.Dock="Right" Width="37" Height="21"
+                                        Background="#31434D" CornerRadius="11" Margin="12,0,0,0">
+                                    <Ellipse x:Name="Thumb" Width="15" Height="15" Fill="#B6C1CE"
+                                             HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                                </Border>
+                                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#17996F"/>
+                                <Setter TargetName="Thumb" Property="Fill" Value="#FFFFFF"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#4D8A73"/>
+                                <Setter TargetName="Row" Property="Background" Value="#1B2B34"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Row" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Border x:Name="RootCard" Margin="10" CornerRadius="18"
@@ -173,17 +208,13 @@
             </Grid>
 
             <!-- Autopilot toggle -->
-            <Border CornerRadius="11" Background="#121D26" BorderBrush="#2B3D47" BorderThickness="1"
-                    Padding="12,10" Margin="0,0,0,10">
-                <Grid>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Автооптимизация" FontSize="11.5" FontWeight="SemiBold" Foreground="#DCE5F0"/>
-                        <TextBlock Text="Контроль памяти в фоне" FontSize="10" Foreground="#8998AA" Margin="0,2,0,0"/>
-                    </StackPanel>
-                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutopilotEnabled, Mode=TwoWay}"
-                              HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                </Grid>
-            </Border>
+            <CheckBox IsChecked="{Binding AutopilotEnabled, Mode=TwoWay}"
+                      Style="{StaticResource TrayAutopilotToggle}" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="Автооптимизация" FontSize="11.5" FontWeight="SemiBold"/>
+                    <TextBlock Text="Контроль памяти в фоне" FontSize="10" Foreground="#8998AA" Margin="0,2,0,0"/>
+                </StackPanel>
+            </CheckBox>
 
             <Border Height="1" Background="#2B3A4C" Margin="1,0,1,8"/>
 
