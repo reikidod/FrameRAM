@@ -105,8 +105,8 @@
                                     <ColumnDefinition Width="70"/>
                                     <ColumnDefinition Width="160"/>
                                     <ColumnDefinition Width="128"/>
-                            <ColumnDefinition Width="112"/>
-                            <ColumnDefinition Width="134"/>
+                                    <ColumnDefinition Width="112"/>
+                                    <ColumnDefinition Width="134"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Icon + name + path -->
@@ -144,7 +144,7 @@
                                     <TextBlock Text="{Binding CategoryText}" Foreground="{Binding CategoryFg}" FontSize="11" FontWeight="SemiBold"/>
                                 </Border>
 
-                                <CheckBox Grid.Column="4" IsChecked="{Binding IsProtected, Mode=OneWay}"
+                                <CheckBox Grid.Column="4" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsProtected, Mode=OneWay}"
                                           Command="{Binding DataContext.ToggleProcessProtectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                           CommandParameter="{Binding}" ToolTip="{Binding ProtectionTooltip}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
