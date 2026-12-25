@@ -23,6 +23,8 @@ public sealed class AppSettings
     public int BackgroundMinMb { get; set; } = 150;
     public int GameBackgroundMinMb { get; set; } = 64;
     public List<string> ExcludedProcesses { get; set; } = new();
+    /// <summary>Processes FrameRAM must never trim or close. Matched by executable name.</summary>
+    public List<string> ProtectedProcesses { get; set; } = new();
     public List<GameDefinition> CustomGames { get; set; } = new();
     public bool StartWithWindows { get; set; }
     public bool MinimizeToTray { get; set; } = true;
@@ -43,6 +45,11 @@ public sealed class AppSettings
         ExcludedProcesses ??= new List<string>();
         CustomGames ??= new List<GameDefinition>();
         ExtremeModeKeepProcesses ??= new List<string>();
+        ProtectedProcesses ??= new List<string>();
+        ProtectedProcesses = ProtectedProcesses.Concat(ExtremeModeKeepProcesses)
+            .Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        ExtremeModeKeepProcesses = ProtectedProcesses.ToList();
         ExtremeModeKeepProcesses = ExtremeModeKeepProcesses
             .Where(x => !string.IsNullOrWhiteSpace(x))
             .Select(x => x.Trim())

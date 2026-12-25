@@ -125,6 +125,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         BoostNowCommand = new AsyncRelayCommand(() => RunManualActionAsync("boost", (opt, ct) => _engine.BoostNowAsync(opt, ct)));
         RefreshCommand = new RelayCommand(() => { _forceFullRefresh = true; _ = ForceRefreshAsync(); });
         TrimProcessCommand = new RelayCommand(p => _ = TrimProcessAsync(p as ProcessRowViewModel), p => p is ProcessRowViewModel && !_actionBusy);
+        ToggleProcessProtectionCommand = new RelayCommand(p => ToggleProcessProtection(p as ProcessRowViewModel), p => p is ProcessRowViewModel && !_disposed);
         AddGameCommand = new RelayCommand(AddGame);
         RemoveGameCommand = new RelayCommand(RemoveGame, p => p is GameItemViewModel { CanRemove: true } && !_actionBusy);
         OpenDataFolderCommand = new RelayCommand(OpenDataFolder);
@@ -155,6 +156,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public RelayCommand RefreshCommand { get; }
     public RelayCommand NavigateCommand { get; }
     public RelayCommand TrimProcessCommand { get; }
+    public RelayCommand ToggleProcessProtectionCommand { get; }
     public RelayCommand AddGameCommand { get; }
     public RelayCommand RemoveGameCommand { get; }
     public RelayCommand OpenDataFolderCommand { get; }
@@ -683,7 +685,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string ExtremeModeButtonText => _isExtremeModeBusy
         ? "Подготовка…"
         : IsExtremeModeActive ? "Вернуть приложения" : "Экстремальный режим";
-    public IReadOnlyList<string> ExtremeModeKeepProcessNames => _settings.ExtremeModeKeepProcesses;
+    public IReadOnlyList<string> ExtremeModeKeepProcessNames => _settings.ProtectedProcesses;
     public bool ExtremeModeCloseExplorerWindows => _settings.ExtremeModeCloseExplorerWindows;
 
     public IReadOnlyList<ExtremeModeProcessCandidate> GetExtremeModeProcessCandidates()
@@ -712,7 +714,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        _settings.ExtremeModeKeepProcesses = keep;
+        _settings.ProtectedProcesses = keep;
+        _settings.ExtremeModeKeepProcesses = keep.ToList();
+        InvalidateEngineOptions();
         _settings.ExtremeModeCloseExplorerWindows = closeExplorerWindows;
         SaveSettings();
         OnPropertyChanged(nameof(ExtremeModeKeepProcessNames));
@@ -929,6 +933,36 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             FilteredProcesses.Add(row);
     }
 
+    private bool IsProcessProtected(string executableName)
+    {
+        var normalized = ProcessClassifier.NormalizeName(executableName);
+        return _settings.ProtectedProcesses.Any(x => ProcessClassifier.NormalizeName(x).Equals(normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void ToggleProcessProtection(ProcessRowViewModel? row)
+    {
+        if (row is null || _disposed) return;
+        var normalized = ProcessClassifier.NormalizeName(row.ExeName);
+        var existing = _settings.ProtectedProcesses.FirstOrDefault(x => ProcessClassifier.NormalizeName(x).Equals(normalized, StringComparison.OrdinalIgnoreCase));
+        if (existing is null)
+        {
+            _settings.ProtectedProcesses.Add(row.ExeName);
+            AddLog(new LogEntry { Kind = LogKind.Success, Message = $"«{row.Name}» добавлен в постоянную защиту." });
+        }
+        else
+        {
+            _settings.ProtectedProcesses.Remove(existing);
+            AddLog(new LogEntry { Kind = LogKind.Info, Message = $"Защита «{row.Name}» отключена." });
+        }
+        _settings.ProtectedProcesses = _settings.ProtectedProcesses.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        _settings.ExtremeModeKeepProcesses = _settings.ProtectedProcesses.ToList();
+        row.SetProtectionState(IsProcessProtected(row.ExeName));
+        InvalidateEngineOptions();
+        SaveSettings();
+        OnPropertyChanged(nameof(ExtremeModeKeepProcessNames));
+        RaiseToast(row.IsProtected ? $"{row.Name}: защита включена — FrameRAM не будет закрывать или разгружать приложение" : $"{row.Name}: защита отключена", true);
+    }
+
     private void SyncProcessRows(bool forceRebuild)
     {
         if (_latestProcesses.Count == 0 && _rowCache.Count == 0)
@@ -960,10 +994,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (_rowCache.TryGetValue(info.Pid, out var row))
             {
                 row.Update(info, maxWs);
+            row.SetProtectionState(IsProcessProtected(info.ExeName));
             }
             else
             {
                 row = new ProcessRowViewModel(info);
+                row.SetProtectionState(IsProcessProtected(info.ExeName));
                 _rowCache[info.Pid] = row;
                 if (!forceRebuild && MatchesFilter(row))
                     FilteredProcesses.Add(row);
@@ -1049,7 +1085,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             CheckIntervalSeconds = CheckIntervalSeconds,
             BackgroundMinMb = _settings.BackgroundMinMb,
             GameBackgroundMinMb = _settings.GameBackgroundMinMb,
-            ExcludedProcesses = _settings.ExcludedProcesses.ToArray(),
+            ExcludedProcesses = _settings.ExcludedProcesses.Concat(_settings.ProtectedProcesses)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
             InstalledGames = _installedGames.Select(g => new GameDefinition
             {
                 Name = g.Name, Executable = g.Executable, InstallPath = g.InstallPath, Source = g.Source, IsBuiltIn = false

@@ -213,7 +213,10 @@ public sealed class MemoryEngine
         // Экспериментальный Rust backend (opt-in): RAMTUNE_RUST_BACKEND=1.
         // По умолчанию используется проверенный C#-движок (учитывает исключения/игры/настройки).
         OptimizationResult? result = null;
-        bool useRust = string.Equals(Environment.GetEnvironmentVariable("RAMTUNE_RUST_BACKEND"), "1", StringComparison.Ordinal);
+        bool rustRequested = string.Equals(Environment.GetEnvironmentVariable("RAMTUNE_RUST_BACKEND"), "1", StringComparison.Ordinal);
+        bool useRust = rustRequested && opt.ExcludedProcesses.Length == 0;
+        if (rustRequested && !useRust)
+            logs.Add(new LogEntry { Kind = LogKind.Info, Message = "Rust backend пропущен: активны исключения процессов; используется безопасный C# движок." });
         if (useRust)
         {
             var rust = RustBackendClient.OptimizeAsync(ct).GetAwaiter().GetResult();

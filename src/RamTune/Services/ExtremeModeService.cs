@@ -122,7 +122,7 @@ public sealed class ExtremeModeService
                 throw new IOException("Не удалось сохранить журнал экстремального режима. Приложения не закрывались.");
             }
 
-            int explorerClosed = closeExplorerWindows ? CloseExplorerWindows() : 0;
+            int explorerClosed = closeExplorerWindows && !keep.Contains("explorer") ? CloseExplorerWindows() : 0;
 
             var closeResult = await Task.Run(
                 () => CloseUserApplications(_session!, keep, protectedGameProcessId, cancellationToken),

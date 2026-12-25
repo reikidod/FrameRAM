@@ -20,12 +20,33 @@ public sealed class ProcessRowViewModel : ObservableObject
     private string _actionLabel = string.Empty;
     private string _tooltipText = string.Empty;
     private string _pathDisplay = string.Empty;
+    private bool _isProtected;
+    private readonly string? _iconPath;
+    private ImageSource? _icon;
+    private bool _iconLoaded;
 
     public int Pid { get; }
     public string Name { get; }
     public string ExeName { get; }
     public string Initial { get; }
-    public ImageSource? Icon { get; }
+    public ImageSource? Icon
+    {
+        get
+        {
+            if (!_iconLoaded) { _iconLoaded = true; _icon = IconLoader.Get(_iconPath, ExeName); }
+            return _icon;
+        }
+    }
+    public bool IsProtected
+    {
+        get => _isProtected;
+        private set { if (SetProperty(ref _isProtected, value)) OnPropertyChanged(nameof(ProtectionLabel)); }
+    }
+    public string ProtectionLabel => IsProtected ? "Защищён" : "Защитить";
+    public string ProtectionTooltip => IsProtected
+        ? "FrameRAM не будет закрывать или разгружать это приложение."
+        : "Добавить приложение в постоянный список защиты.";
+    public void SetProtectionState(bool value) => IsProtected = value;
 
     public ProcessRowViewModel(ProcessInfo info)
     {
@@ -33,7 +54,7 @@ public sealed class ProcessRowViewModel : ObservableObject
         Name = info.Name;
         ExeName = info.ExeName;
         Initial = string.IsNullOrEmpty(info.Name) ? "?" : info.Name[..1].ToUpperInvariant();
-        Icon = IconLoader.Get(info.Path, info.ExeName);
+        _iconPath = info.Path;
         Update(info, info.WorkingSetBytes);
     }
 

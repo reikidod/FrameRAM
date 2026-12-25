@@ -79,13 +79,15 @@
                             <ColumnDefinition Width="70"/>
                             <ColumnDefinition Width="160"/>
                             <ColumnDefinition Width="128"/>
+                            <ColumnDefinition Width="112"/>
                             <ColumnDefinition Width="134"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="ПРИЛОЖЕНИЕ" Style="{StaticResource SectionLabel}"/>
                         <TextBlock Grid.Column="1" Text="ID" Style="{StaticResource SectionLabel}"/>
                         <TextBlock Grid.Column="2" Text="ЗАНИМАЕТ" Style="{StaticResource SectionLabel}"/>
                         <TextBlock Grid.Column="3" Text="СОСТОЯНИЕ" Style="{StaticResource SectionLabel}"/>
-                        <TextBlock Grid.Column="4" Text="ДЕЙСТВИЕ" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right"/>
+                        <TextBlock Grid.Column="4" Text="ЗАЩИТА" Style="{StaticResource SectionLabel}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="5" Text="ДЕЙСТВИЕ" Style="{StaticResource SectionLabel}" HorizontalAlignment="Right"/>
                     </Grid>
                 </Border>
 
@@ -103,7 +105,8 @@
                                     <ColumnDefinition Width="70"/>
                                     <ColumnDefinition Width="160"/>
                                     <ColumnDefinition Width="128"/>
-                                    <ColumnDefinition Width="134"/>
+                            <ColumnDefinition Width="112"/>
+                            <ColumnDefinition Width="134"/>
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Icon + name + path -->
@@ -141,8 +144,13 @@
                                     <TextBlock Text="{Binding CategoryText}" Foreground="{Binding CategoryFg}" FontSize="11" FontWeight="SemiBold"/>
                                 </Border>
 
+                                <CheckBox Grid.Column="4" IsChecked="{Binding IsProtected, Mode=OneWay}"
+                                          Command="{Binding DataContext.ToggleProcessProtectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                          CommandParameter="{Binding}" ToolTip="{Binding ProtectionTooltip}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
                                 <!-- Action -->
-                                <Grid Grid.Column="4" VerticalAlignment="Center">
+                                <Grid Grid.Column="5" VerticalAlignment="Center">
                                     <Button Style="{StaticResource SmallPrimaryButton}" Content="Освободить память" HorizontalAlignment="Right" Height="30" Padding="11,0"
                                             Visibility="{Binding CanTrim, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding DataContext.TrimProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
