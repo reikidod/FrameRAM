@@ -1326,12 +1326,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         string exe = row.ExeName;
         string[] protectedNames =
         {
-            "MsMpEng.exe", "NisSrv.exe", "MpDefenderCoreService.exe",
+            "NisSrv.exe", "MpDefenderCoreService.exe",
             "SecurityHealthService.exe", "System", "Registry", "smss.exe",
             "csrss.exe", "wininit.exe", "services.exe", "lsass.exe",
             "winlogon.exe", "svchost.exe"
         };
-        if (protectedNames.Contains(exe, StringComparer.OrdinalIgnoreCase) || row.Pid <= 4)
+        if ((!row.IsDefenderProcess && protectedNames.Contains(exe, StringComparer.OrdinalIgnoreCase)) || row.Pid <= 4)
         {
             RaiseToast("Этот системный процесс защищён от завершения.", false);
             return;
