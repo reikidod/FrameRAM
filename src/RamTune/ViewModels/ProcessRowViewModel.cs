@@ -115,11 +115,17 @@ public sealed class ProcessRowViewModel : ObservableObject
         {
             if (!SetProperty(ref _category, value)) return;
             OnPropertyChanged(nameof(CanToggleProtection));
+            OnPropertyChanged(nameof(CanTerminate));
+            OnPropertyChanged(nameof(TerminationTooltip));
             OnPropertyChanged(nameof(ProtectionTooltip));
         }
     }
     public bool CanToggleProtection => Category != ProcessCategory.System;
     public bool CanTrim { get => _canTrim; private set => SetProperty(ref _canTrim, value); }
+    public bool CanTerminate => Category != ProcessCategory.System && Pid > 4;
+    public string TerminationTooltip => CanTerminate
+        ? "Завершить процесс. Несохранённые данные приложения могут быть потеряны."
+        : "Системные процессы Windows и компоненты безопасности защищены от завершения.";
     public string CategoryText { get => _categoryText; private set => SetProperty(ref _categoryText, value); }
     public Brush CategoryBg { get => _categoryBg; private set => SetProperty(ref _categoryBg, value); }
     public Brush CategoryFg { get => _categoryFg; private set => SetProperty(ref _categoryFg, value); }
