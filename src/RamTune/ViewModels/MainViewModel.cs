@@ -142,6 +142,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CheckUpdatesCommand.ErrorOccurred += HandleCommandError;
 
         AddLog(new LogEntry { Kind = LogKind.Success, Message = "FrameRAM запущен. Автоматическая оптимизация памяти готова." });
+        bool debugPrivilegeEnabled = ProcessPrivilegeService.TryEnableDebugPrivilege(out string privilegeStatus);
+        AddLog(new LogEntry
+        {
+            Kind = debugPrivilegeEnabled ? LogKind.Success : LogKind.Info,
+            Message = privilegeStatus
+        });
     }
 
     // ------------------------------------------------------------------ events
