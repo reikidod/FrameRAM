@@ -53,7 +53,7 @@ jobs:
           }
           $global:LASTEXITCODE = 0
 
-      - name: Validate PowerShell tools
+      - name: Validate PowerShell and TPM helper tools
         shell: pwsh
         run: |
           foreach ($script in @("tools/Update-FrameRAM.ps1", "tools/Measure-FrameRAM.ps1")) {
@@ -63,6 +63,15 @@ jobs:
             if ($errors.Count -gt 0) {
               $errors | ForEach-Object { Write-Error $_.ToString() }
               throw "PowerShell syntax validation failed: $script"
+            }
+          }
+          if (-not (Test-Path "tools/Enable-TPM20-Win11.bat")) {
+            throw "Missing TPM 2.0 helper batch file."
+          }
+          $bat = Get-Content "tools/Enable-TPM20-Win11.bat" -Raw
+          foreach ($required in @("Get-Tpm", "Enable-TpmAutoProvisioning", "tpm.msc")) {
+            if ($bat -notmatch [regex]::Escape($required)) {
+              throw "TPM helper is missing expected command: $required"
             }
           }
 
@@ -113,14 +122,13 @@ jobs:
           $notes = @"
           FrameRAM $version
 
+          - Adds a Windows 11 TPM 2.0 status and provisioning helper.
+          - Enables TPM automatic provisioning when a firmware-enabled TPM is detected.
+          - Includes explicit Intel PTT / AMD fTPM UEFI guidance; no TPM clearing or requirement bypass.
           - Silent background update checks via GitHub Releases.
           - SHA-256 verification before installing updates.
-          - Hidden updater host, startup verification, atomic replacement and rollback.
-          - One-time migration script for legacy versions without a compatible updater.
           - Adaptive lightweight memory polling and cached process metadata.
           - Bounded memory trimming; full standby-list purge is manual only.
-          - Deep game-folder scanning runs only on explicit user request.
-          - FrameRAM resource usage benchmark script.
           "@
           $notes | Set-Content "release-notes.md" -Encoding utf8
-          gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" "tools/Update-FrameRAM.ps1" "tools/Measure-FrameRAM.ps1" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
+          gh release create $tag "publish/FrameRAM.exe" "publish/SHA256SUMS.txt" "tools/Update-FrameRAM.ps1" "tools/Measure-FrameRAM.ps1" "tools/Enable-TPM20-Win11.bat" --repo $env:GITHUB_REPOSITORY --title "FrameRAM $tag" --notes-file "release-notes.md"
