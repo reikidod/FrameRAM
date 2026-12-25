@@ -969,6 +969,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SaveSettings();
         OnPropertyChanged(nameof(ExtremeModeKeepProcessNames));
         RaiseToast(row.IsProtected ? $"{row.Name}: защита включена — FrameRAM не будет закрывать или разгружать приложение" : $"{row.Name}: защита отключена", true);
+        _ = ForceRefreshAsync();
     }
 
     private void SyncProcessRows(bool forceRebuild)
