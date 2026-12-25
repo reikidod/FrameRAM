@@ -58,6 +58,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _startWithWindows;
     private string _excludedProcessesText = string.Empty;
     private string _processSearchText = string.Empty;
+    private string _processFilter = "Все";
 
     private readonly UpdateService _updateService = new();
     private readonly ExtremeModeService _extremeModeService = new();
@@ -910,6 +911,17 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public string ProcessFilter
+    {
+        get => _processFilter;
+        set
+        {
+            if (!SetProperty(ref _processFilter, value ?? "Все")) return;
+            RebuildFilteredProcesses();
+            UpdateProcessesSummary();
+        }
+    }
+
     public string ProcessesSummaryText
     {
         get
@@ -927,6 +939,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private bool MatchesFilter(ProcessRowViewModel row)
     {
+        bool categoryMatches = _processFilter switch
+        {
+            "Фоновые" => row.Category == ProcessCategory.Background,
+            "Игры" => row.Category == ProcessCategory.Game,
+            "Активные" => row.Category == ProcessCategory.Foreground,
+            "Системные" => row.Category == ProcessCategory.System,
+            "Можно разгрузить" => row.CanTrim,
+            "Защищённые" => !row.CanTrim,
+            _ => true
+        };
+        if (!categoryMatches) return false;
+
         var q = _processSearchText.Trim();
         if (q.Length == 0) return true;
         return row.Name.Contains(q, StringComparison.OrdinalIgnoreCase) ||
