@@ -126,6 +126,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         BoostNowCommand = new AsyncRelayCommand(() => RunManualActionAsync("boost", (opt, ct) => _engine.BoostNowAsync(opt, ct)));
         RefreshCommand = new RelayCommand(() => { _forceFullRefresh = true; _ = ForceRefreshAsync(); });
         TrimProcessCommand = new RelayCommand(p => _ = TrimProcessAsync(p as ProcessRowViewModel), p => p is ProcessRowViewModel && !_actionBusy);
+        TerminateProcessCommand = new RelayCommand(p => _ = TerminateProcessAsync(p as ProcessRowViewModel), p => p is ProcessRowViewModel row && row.CanTerminate && !_actionBusy && !_disposed);
         ToggleProcessProtectionCommand = new RelayCommand(p => ToggleProcessProtection(p as ProcessRowViewModel), p => p is ProcessRowViewModel && !_disposed);
         AddGameCommand = new RelayCommand(AddGame);
         RemoveGameCommand = new RelayCommand(RemoveGame, p => p is GameItemViewModel { CanRemove: true } && !_actionBusy);
@@ -157,6 +158,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public RelayCommand RefreshCommand { get; }
     public RelayCommand NavigateCommand { get; }
     public RelayCommand TrimProcessCommand { get; }
+    public RelayCommand TerminateProcessCommand { get; }
     public RelayCommand ToggleProcessProtectionCommand { get; }
     public RelayCommand AddGameCommand { get; }
     public RelayCommand RemoveGameCommand { get; }
@@ -1306,6 +1308,70 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         catch (OperationCanceledException) { }
         catch (ObjectDisposedException) { }
         catch (Exception ex)
+        {
+            HandleCommandError(ex);
+        }
+        finally
+        {
+            _actionBusy = false;
+            CommandManager.InvalidateRequerySuggested();
+        }
+    }
+
+    private async Task TerminateProcessAsync(ProcessRowViewModel? row)
+    {
+        if (row == null || !row.CanTerminate || _actionBusy || _disposed) return;
+
+        // Fail closed: never attempt to terminate Windows security or core OS processes.
+        string exe = row.ExeName;
+        string[] protectedNames =
+        {
+            "MsMpEng.exe", "NisSrv.exe", "MpDefenderCoreService.exe",
+            "SecurityHealthService.exe", "System", "Registry", "smss.exe",
+            "csrss.exe", "wininit.exe", "services.exe", "lsass.exe",
+            "winlogon.exe", "svchost.exe"
+        };
+        if (protectedNames.Contains(exe, StringComparer.OrdinalIgnoreCase) || row.Pid <= 4)
+        {
+            RaiseToast("Этот системный процесс защищён от завершения.", false);
+            return;
+        }
+
+        var confirmation = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+            System.Windows.MessageBox.Show(
+                $"Завершить процесс «{row.Name}» (PID {row.Pid})? Несохранённые данные могут быть потеряны.",
+                "Подтверждение завершения",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning,
+                System.Windows.MessageBoxResult.No));
+        if (confirmation != System.Windows.MessageBoxResult.Yes || _disposed) return;
+
+        _actionBusy = true;
+        CommandManager.InvalidateRequerySuggested();
+        try
+        {
+            await Task.Run(() =>
+            {
+                using var process = Process.GetProcessById(row.Pid);
+                if (!string.Equals(process.ProcessName + ".exe", exe, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("PID уже принадлежит другому процессу. Обновите список.");
+                process.Kill();
+                process.WaitForExit(3000);
+            }, _cts.Token);
+            AddLog(new LogEntry { Kind = LogKind.Success, Message = $"Процесс «{row.Name}» завершён." });
+            RaiseToast($"Процесс «{row.Name}» завершён.", true);
+            _forceFullRefresh = true;
+            await ForceRefreshAsync();
+        }
+        catch (ArgumentException)
+        {
+            RaiseToast("Процесс уже завершён.", false);
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            RaiseToast("Windows запретила завершение процесса: " + ex.Message, false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException && ex is not ObjectDisposedException)
         {
             HandleCommandError(ex);
         }
