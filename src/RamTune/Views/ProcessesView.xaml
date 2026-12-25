@@ -44,8 +44,9 @@
             </Grid>
 
             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                <ComboBox Style="{StaticResource ModernComboBox}" Width="164" Height="40"
-                          SelectedItem="{Binding ProcessFilter, UpdateSourceTrigger=PropertyChanged}"
+                <ComboBox Width="164" Height="40" Background="#111D27" Foreground="#E7EEF5"
+                          BorderBrush="#263746" SelectedValuePath="Content"
+                          SelectedValue="{Binding ProcessFilter, UpdateSourceTrigger=PropertyChanged}"
                           ToolTip="Фильтр по типу процесса">
                     <ComboBoxItem Content="Все"/>
                     <ComboBoxItem Content="Фоновые"/>
