@@ -79,9 +79,11 @@ public sealed class ProcessRowViewModel : ObservableObject
         }
     }
     public string ProtectionLabel => IsProtected ? "Защищён" : "Защитить";
-    public string ProtectionTooltip => IsProtected
-        ? "FrameRAM не будет закрывать или разгружать это приложение."
-        : "Добавить приложение в постоянный список защиты.";
+    public string ProtectionTooltip => !CanToggleProtection
+        ? "Системный процесс уже защищён автоматически."
+        : IsProtected
+            ? "FrameRAM не будет закрывать или разгружать это приложение."
+            : "Добавить приложение в постоянный список защиты.";
     public void SetProtectionState(bool value) => IsProtected = value;
 
     public ProcessRowViewModel(ProcessInfo info)
@@ -106,7 +108,17 @@ public sealed class ProcessRowViewModel : ObservableObject
 
     public string MemoryText { get => _memoryText; private set => SetProperty(ref _memoryText, value); }
     public double SharePercent { get => _sharePercent; private set => SetProperty(ref _sharePercent, value); }
-    public ProcessCategory Category { get => _category; private set => SetProperty(ref _category, value); }
+    public ProcessCategory Category
+    {
+        get => _category;
+        private set
+        {
+            if (!SetProperty(ref _category, value)) return;
+            OnPropertyChanged(nameof(CanToggleProtection));
+            OnPropertyChanged(nameof(ProtectionTooltip));
+        }
+    }
+    public bool CanToggleProtection => Category != ProcessCategory.System;
     public bool CanTrim { get => _canTrim; private set => SetProperty(ref _canTrim, value); }
     public string CategoryText { get => _categoryText; private set => SetProperty(ref _categoryText, value); }
     public Brush CategoryBg { get => _categoryBg; private set => SetProperty(ref _categoryBg, value); }

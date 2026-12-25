@@ -9,6 +9,11 @@ public static class IconLoader
 {
     private static readonly Dictionary<string, ImageSource?> Cache = new(StringComparer.OrdinalIgnoreCase);
 
+    public static void ClearCache()
+    {
+        lock (Cache) Cache.Clear();
+    }
+
     public static ImageSource? Get(string? path, string exeName)
     {
         string key = string.IsNullOrEmpty(path) ? "exe:" + exeName : path;

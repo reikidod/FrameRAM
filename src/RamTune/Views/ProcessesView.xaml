@@ -146,7 +146,7 @@
 
                                 <CheckBox Grid.Column="4" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsProtected, Mode=OneWay}"
                                           Command="{Binding DataContext.ToggleProcessProtectionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                          CommandParameter="{Binding}" ToolTip="{Binding ProtectionTooltip}"
+                                          CommandParameter="{Binding}" ToolTip="{Binding ProtectionTooltip}" IsEnabled="{Binding CanToggleProtection}"
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
 
                                 <!-- Action -->

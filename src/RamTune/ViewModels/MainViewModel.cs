@@ -203,8 +203,16 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }
             return;
         }
+        var previousPage = CurrentPage;
         CurrentPage = page;
         PageChangeRequested?.Invoke(page);
+        if (previousPage == AppPage.Processes && page != AppPage.Processes)
+        {
+            // Process rows and their image references are only needed while the process page is open.
+            FilteredProcesses.Clear();
+            _rowCache.Clear();
+            IconLoader.ClearCache();
+        }
         if (page == AppPage.Processes)
         {
             _lastProcessUiUtc = DateTime.MinValue;
