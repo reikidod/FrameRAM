@@ -167,9 +167,9 @@
 
                                 <!-- Action -->
                                 <Grid Grid.Column="5" VerticalAlignment="Center">
-                                    <Button Style="{StaticResource SmallPrimaryButton}" Content="Освободить память" HorizontalAlignment="Right" Height="30" Padding="11,0"
-                                            Visibility="{Binding CanTrim, Converter={StaticResource BoolToVis}}"
-                                            Command="{Binding DataContext.TrimProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    <Button Style="{StaticResource SmallPrimaryButton}" Content="Завершить" HorizontalAlignment="Right" Height="30" Padding="11,0"
+                                            IsEnabled="{Binding CanTerminate}" ToolTip="{Binding TerminationTooltip}"
+                                            Command="{Binding DataContext.TerminateProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}"/>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" ToolTip="{Binding TooltipText}"
                                                 Visibility="{Binding CanTrim, Converter={StaticResource InverseBoolToVis}}">
