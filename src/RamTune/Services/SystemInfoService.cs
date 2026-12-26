@@ -189,7 +189,7 @@ public static class SystemInfoService
                 try { ws = p.WorkingSet64; } catch { }
                 try { priv = p.PrivateMemorySize64; } catch { }
                 bool hasWindow = visibleWindowPids.Contains(pid);
-                list.Add(new RawProcess(pid, name, name + ".exe", path, Math.Max(0, ws), Math.Max(0, priv), hasWindow));
+                list.Add(new RawProcess(pid, name, name + ".exe", path, Math.Max(0, ws), Math.Max(0, priv), startTimeTicks, hasWindow));
             }
             catch
             {
