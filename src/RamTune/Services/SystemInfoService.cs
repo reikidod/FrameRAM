@@ -300,8 +300,15 @@ public static class SystemInfoService
         return true;
     }
 
-    public static TrimOutcome TrimProcess(int pid, string? expectedExeName)
+    public static TrimOutcome TrimProcess(
+        int pid,
+        string? expectedExeName,
+        string? expectedPath,
+        long expectedStartTimeUtcTicks)
     {
+        if (!ProcessSafetyPolicy.HasVerifiedIdentity(pid, expectedExeName, expectedPath, expectedStartTimeUtcTicks))
+            return new TrimOutcome(false, 0, 0, "не удалось безопасно проверить идентичность процесса");
+
         IntPtr h = NativeMethods.OpenProcess(
             NativeMethods.PROCESS_QUERY_INFORMATION | NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION | NativeMethods.PROCESS_SET_QUOTA,
             false, pid);
@@ -310,14 +317,28 @@ public static class SystemInfoService
 
         try
         {
-            if (!string.IsNullOrEmpty(expectedExeName))
+            // Сверяем время создания и путь по тому же native handle, через который будет выполнен EmptyWorkingSet.
+            if (!NativeMethods.GetProcessTimes(h, out var creationTime, out _, out _, out _))
+                return new TrimOutcome(false, 0, 0, "не удалось проверить время запуска процесса");
+
+            long creationFileTime = ((long)(uint)creationTime.dwHighDateTime << 32) | (uint)creationTime.dwLowDateTime;
+            long actualStartTimeTicks;
+            try
             {
-                string? image = QueryPathFromHandle(h);
-                if (image == null)
-                    return new TrimOutcome(false, 0, 0, "не удалось определить процесс");
-                if (!Path.GetFileName(image).Equals(expectedExeName, StringComparison.OrdinalIgnoreCase))
-                    return new TrimOutcome(false, 0, 0, "PID уже принадлежит другому процессу");
+                actualStartTimeTicks = DateTime.FromFileTimeUtc(creationFileTime).Ticks;
             }
+            catch (ArgumentOutOfRangeException)
+            {
+                return new TrimOutcome(false, 0, 0, "Windows вернула некорректное время запуска процесса");
+            }
+
+            if (actualStartTimeTicks != expectedStartTimeUtcTicks)
+                return new TrimOutcome(false, 0, 0, "PID уже принадлежит другому экземпляру процесса");
+
+            string? image = QueryPathFromHandle(h);
+            if (string.IsNullOrWhiteSpace(image) ||
+                !string.Equals(Path.GetFullPath(image), Path.GetFullPath(expectedPath!), StringComparison.OrdinalIgnoreCase))
+                return new TrimOutcome(false, 0, 0, "путь процесса изменился или не может быть проверен");
 
             if (!TryGetMemoryCounters(h, out var before))
                 return new TrimOutcome(false, 0, 0, "не удалось прочитать память процесса");
