@@ -1705,7 +1705,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     private void SaveSettings()
     {
-        if (!_previewMode) _settingsService.Save(_settings);
+        if (_previewMode) return;
+        if (_settingsService.Save(_settings)) return;
+
+        const string message = "Не удалось сохранить настройки. Предыдущая версия сохранена в резервной копии, подробности — в settings.log.";
+        AddLog(new LogEntry { Kind = LogKind.Warning, Message = message });
+        RaiseToast(message, false);
     }
 
     private static List<string> ParseExcluded(string text)
