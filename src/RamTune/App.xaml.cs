@@ -463,16 +463,13 @@ public partial class App : Application
                 (File.GetAttributes(helperPath) & FileAttributes.ReparsePoint) != 0)
                 return;
 
-            safeSource = sourcePath;
-            safeTarget = targetPath;
-
             // PID сам по себе недостаточен: убеждаемся, что это исходный FrameRAM из целевой папки.
             try
             {
                 using var parent = System.Diagnostics.Process.GetProcessById(parentPid);
                 string? parentPath = parent.MainModule?.FileName;
                 if (string.IsNullOrWhiteSpace(parentPath) ||
-                    !string.Equals(Path.GetFullPath(parentPath), safeTarget, StringComparison.OrdinalIgnoreCase))
+                    !string.Equals(Path.GetFullPath(parentPath), targetPath, StringComparison.OrdinalIgnoreCase))
                     return;
 
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
@@ -487,6 +484,9 @@ public partial class App : Application
                 // Не заменяем файл, пока исходный процесс ещё работает.
                 return;
             }
+
+            safeSource = sourcePath;
+            safeTarget = targetPath;
 
             await using (var stream = File.OpenRead(safeSource))
             {
@@ -654,3 +654,4 @@ public partial class App : Application
             return;
         }
     }
+}
