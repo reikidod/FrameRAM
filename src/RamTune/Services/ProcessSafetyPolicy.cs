@@ -95,7 +95,7 @@ public static class ProcessSafetyPolicy
         string? imagePath,
         long startTimeUtcTicks)
     {
-        return category != ProcessCategory.System &&
+        return category is ProcessCategory.Background or ProcessCategory.Foreground or ProcessCategory.Game &&
                !IsTerminationProtectedName(executableName) &&
                HasVerifiedIdentity(pid, executableName, imagePath, startTimeUtcTicks);
     }
