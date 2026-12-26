@@ -490,7 +490,9 @@ public sealed class ExtremeModeService
         }
         catch
         {
-            return false;
+            // Unknown identity is not proof that the original process exited. Keep the journal
+            // entry and avoid launching a duplicate application when access is denied/racing.
+            return true;
         }
     }
 
