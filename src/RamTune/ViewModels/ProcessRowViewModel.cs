@@ -27,6 +27,7 @@ public sealed class ProcessRowViewModel : ObservableObject
     private int _iconLoadStarted;
 
     public int Pid { get; }
+    public long StartTimeUtcTicks { get; private set; }
     public string Name { get; }
     public string ExeName { get; }
     public string Initial { get; }
@@ -89,6 +90,7 @@ public sealed class ProcessRowViewModel : ObservableObject
     public ProcessRowViewModel(ProcessInfo info)
     {
         Pid = info.Pid;
+        StartTimeUtcTicks = info.StartTimeUtcTicks;
         Name = info.Name;
         ExeName = info.ExeName;
         Initial = string.IsNullOrEmpty(info.Name) ? "?" : info.Name[..1].ToUpperInvariant();
@@ -122,10 +124,12 @@ public sealed class ProcessRowViewModel : ObservableObject
     }
     public bool CanToggleProtection => Category != ProcessCategory.System;
     public bool CanTrim { get => _canTrim; private set => SetProperty(ref _canTrim, value); }
-    public bool CanTerminate => Category != ProcessCategory.System && Pid > 4;
+    public bool CanTerminate => Category != ProcessCategory.System && Pid > 4 && StartTimeUtcTicks > 0;
     public string TerminationTooltip => CanTerminate
         ? "Завершить процесс. Несохранённые данные приложения могут быть потеряны."
-        : "Системные процессы Windows и компоненты безопасности защищены от завершения.";
+        : Category == ProcessCategory.System
+            ? "Системные процессы Windows и компоненты безопасности защищены от завершения."
+            : "Нельзя безопасно проверить идентификатор запуска процесса.";
     public string CategoryText { get => _categoryText; private set => SetProperty(ref _categoryText, value); }
     public Brush CategoryBg { get => _categoryBg; private set => SetProperty(ref _categoryBg, value); }
     public Brush CategoryFg { get => _categoryFg; private set => SetProperty(ref _categoryFg, value); }
@@ -135,6 +139,10 @@ public sealed class ProcessRowViewModel : ObservableObject
 
     public void Update(ProcessInfo info, long maxWorkingSetBytes)
     {
+        StartTimeUtcTicks = info.StartTimeUtcTicks;
+        OnPropertyChanged(nameof(StartTimeUtcTicks));
+        OnPropertyChanged(nameof(CanTerminate));
+        OnPropertyChanged(nameof(TerminationTooltip));
         WorkingSetBytes = info.WorkingSetBytes;
         MemoryText = FormatMemory(info.WorkingSetBytes);
         SharePercent = maxWorkingSetBytes > 0 ? Math.Clamp(info.WorkingSetBytes * 100.0 / maxWorkingSetBytes, 1.5, 100) : 0;
