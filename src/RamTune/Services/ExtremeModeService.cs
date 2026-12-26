@@ -604,8 +604,7 @@ public sealed class ExtremeModeService
         }
         finally
         {
-            if (tokenHandle != IntPtr.Zero)
-                NativeMethods.CloseHandle(tokenHandle);
+            // WindowsIdentity owns and closes the token handle passed to its constructor.
             if (processHandle != IntPtr.Zero)
                 NativeMethods.CloseHandle(processHandle);
         }
