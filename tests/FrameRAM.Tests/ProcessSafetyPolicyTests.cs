@@ -51,6 +51,50 @@ public sealed class ProcessSafetyPolicyTests
             638000000000000000));
     }
 
+    [Fact]
+    public void Ordinary_background_process_with_verified_identity_can_be_trimmed()
+    {
+        Assert.True(ProcessSafetyPolicy.CanTrim(
+            ProcessCategory.Background,
+            4321,
+            "sample.exe",
+            @"C:\Apps\sample.exe",
+            638000000000000000,
+            isExcluded: false,
+            workingSetBytes: ProcessSafetyPolicy.MinSingleTrimBytes));
+    }
+
+    [Theory]
+    [InlineData(ProcessCategory.Game, false, 100000000)]
+    [InlineData(ProcessCategory.Foreground, false, 100000000)]
+    [InlineData(ProcessCategory.Background, true, 100000000)]
+    [InlineData(ProcessCategory.Background, false, 1000)]
+    public void Protected_or_small_processes_cannot_be_trimmed(
+        ProcessCategory category, bool isExcluded, long workingSetBytes)
+    {
+        Assert.False(ProcessSafetyPolicy.CanTrim(
+            category,
+            4321,
+            "sample.exe",
+            @"C:\Apps\sample.exe",
+            638000000000000000,
+            isExcluded,
+            workingSetBytes));
+    }
+
+    [Fact]
+    public void Process_without_verified_start_time_cannot_be_trimmed()
+    {
+        Assert.False(ProcessSafetyPolicy.CanTrim(
+            ProcessCategory.Background,
+            4321,
+            "sample.exe",
+            @"C:\Apps\sample.exe",
+            0,
+            isExcluded: false,
+            workingSetBytes: 100000000));
+    }
+
     [Theory]
     [InlineData("  sample.EXE ", "sample")]
     [InlineData("csrss", "csrss")]
