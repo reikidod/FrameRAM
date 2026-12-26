@@ -49,7 +49,7 @@ public sealed class ExtremeModeService
         var dataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
         _journalPath = Path.Combine(dataDirectory, "extreme-session.json");
-        _currentSessionId = Process.GetCurrentProcess().SessionId;
+        _currentSessionId = GetCurrentSessionId();
         _session = LoadSession();
     }
 
@@ -66,7 +66,7 @@ public sealed class ExtremeModeService
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
-                        process.SessionId != _currentSessionId ||
+                        _currentSessionId <= 0 || process.SessionId != _currentSessionId ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
                         continue;
@@ -555,6 +555,20 @@ public sealed class ExtremeModeService
     private void TryDeleteJournal()
     {
         try { if (File.Exists(_journalPath)) File.Delete(_journalPath); } catch { }
+    }
+
+    private static int GetCurrentSessionId()
+    {
+        try
+        {
+            using var current = Process.GetCurrentProcess();
+            return current.SessionId;
+        }
+        catch
+        {
+            // Fail closed: no applications are eligible if the interactive session cannot be identified.
+            return -1;
+        }
     }
 
     private static bool IsAlwaysProtected(string processName) => ProtectedNames.Contains(NormalizeProcessName(processName));
