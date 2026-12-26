@@ -1331,16 +1331,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         string targetPath = row.PathDisplay;
         long expectedStartTime = row.StartTimeUtcTicks;
 
-        // Fail closed: never attempt to terminate Windows security or core OS processes.
-        string[] protectedNames =
-        {
-            "MsMpEng.exe", "NisSrv.exe", "MpDefenderCoreService.exe",
-            "SecurityHealthService.exe", "System", "Registry", "smss.exe",
-            "csrss.exe", "wininit.exe", "services.exe", "lsass.exe",
-            "winlogon.exe", "svchost.exe"
-        };
-        if (protectedNames.Contains(targetExe, StringComparer.OrdinalIgnoreCase) || targetPid <= 4 ||
-            expectedStartTime <= 0 || string.IsNullOrWhiteSpace(targetPath))
+        // Единая fail-closed политика защищает системные и security-процессы,
+        // а также отклоняет неизвестные пути и непроверенную идентичность процесса.
+        if (!ProcessSafetyPolicy.CanTerminate(row.Category, targetPid, targetExe, targetPath, expectedStartTime))
         {
             RaiseToast("Этот процесс нельзя безопасно проверить или завершить.", false);
             return;
