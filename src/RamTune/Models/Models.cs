@@ -72,6 +72,7 @@ public sealed record RawProcess(
     string? Path,
     long WorkingSetBytes,
     long PrivateBytes,
+    long StartTimeUtcTicks,
     bool HasWindow);
 
 public sealed class ProcessInfo
@@ -82,6 +83,7 @@ public sealed class ProcessInfo
     public string? Path { get; init; }
     public long WorkingSetBytes { get; init; }
     public long PrivateBytes { get; init; }
+    public long StartTimeUtcTicks { get; init; }
     public bool HasWindow { get; init; }
     public ProcessCategory Category { get; init; }
     public bool CanTrim { get; init; }
