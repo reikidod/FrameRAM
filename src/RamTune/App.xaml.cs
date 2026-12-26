@@ -441,7 +441,7 @@ public partial class App : Application
             string appDirectory = Path.GetDirectoryName(targetPath) ?? string.Empty;
             string sourceDirectory = Path.GetDirectoryName(sourcePath) ?? string.Empty;
             string helperDirectory = Path.GetDirectoryName(helperPath) ?? string.Empty;
-            string tempDirectory = Path.GetFullPath(Path.GetTempPath());
+            string tempDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
 
             bool validTarget = string.Equals(Path.GetFileName(targetPath), "FrameRAM.exe", StringComparison.OrdinalIgnoreCase);
             bool validSource = System.Text.RegularExpressions.Regex.IsMatch(
@@ -607,7 +607,7 @@ public partial class App : Application
             try
             {
                 hostPath = Path.GetFullPath(hostArgument);
-                string tempDirectory = Path.GetFullPath(Path.GetTempPath());
+                string tempDirectory = Path.TrimEndingDirectorySeparator(Path.GetFullPath(Path.GetTempPath()));
                 string hostDirectory = Path.GetDirectoryName(hostPath) ?? string.Empty;
                 if (!string.Equals(hostDirectory, tempDirectory, StringComparison.OrdinalIgnoreCase) ||
                     !System.Text.RegularExpressions.Regex.IsMatch(
