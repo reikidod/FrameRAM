@@ -194,6 +194,13 @@ public sealed class ExtremeModeService
                     try { startedUtc = process.StartTime.ToUniversalTime(); }
                     catch { startedUtc = DateTime.MinValue; }
 
+                    // Without a verified start time, a PID-reuse-safe recovery record cannot be created.
+                    if (startedUtc == DateTime.MinValue)
+                    {
+                        skipped++;
+                        continue;
+                    }
+
                     // Persist the recovery record BEFORE asking the application to close.
                     // If FrameRAM crashes immediately after WM_CLOSE, the next launch can still restore it.
                     var record = new ClosedAppRecord
