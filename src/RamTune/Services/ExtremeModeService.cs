@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
+using RamTune.Interop;
 
 namespace RamTune.Services;
 
@@ -19,6 +21,7 @@ public sealed class ExtremeModeService
     private const int MaximumWindowsToClose = 48;
     private readonly string _journalPath;
     private readonly int _currentSessionId;
+    private readonly string? _currentUserSid;
     private readonly object _sync = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ExtremeModeSession? _session;
@@ -50,6 +53,7 @@ public sealed class ExtremeModeService
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
         _journalPath = Path.Combine(dataDirectory, "extreme-session.json");
         _currentSessionId = GetCurrentSessionId();
+        _currentUserSid = GetCurrentUserSid();
         _session = LoadSession();
     }
 
@@ -67,6 +71,7 @@ public sealed class ExtremeModeService
                 {
                     if (process.Id == Environment.ProcessId ||
                         _currentSessionId <= 0 || process.SessionId != _currentSessionId ||
+                        !IsOwnedByCurrentUser(process.Id) ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
                         continue;
@@ -175,6 +180,7 @@ public sealed class ExtremeModeService
                 {
                     if (process.Id == Environment.ProcessId ||
                         process.SessionId != _currentSessionId ||
+                        !IsOwnedByCurrentUser(process.Id) ||
                         (protectedGameProcessId > 0 && process.Id == protectedGameProcessId) ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
@@ -477,6 +483,7 @@ public sealed class ExtremeModeService
             DateTime startedUtc = process.StartTime.ToUniversalTime();
             string? imagePath = TryGetImagePath(process);
             return process.SessionId == app.OriginalSessionId &&
+                   IsOwnedByCurrentUser(process.Id) &&
                    startedUtc == app.OriginalStartTimeUtc &&
                    imagePath is not null &&
                    imagePath.Equals(app.ExecutablePath, StringComparison.OrdinalIgnoreCase);
@@ -495,7 +502,7 @@ public sealed class ExtremeModeService
             {
                 try
                 {
-                    if (process.SessionId != _currentSessionId)
+                    if (process.SessionId != _currentSessionId || !IsOwnedByCurrentUser(process.Id))
                         continue;
 
                     var currentPath = TryGetImagePath(process);
@@ -555,6 +562,53 @@ public sealed class ExtremeModeService
     private void TryDeleteJournal()
     {
         try { if (File.Exists(_journalPath)) File.Delete(_journalPath); } catch { }
+    }
+
+    private static string? GetCurrentUserSid()
+    {
+        try
+        {
+            return WindowsIdentity.GetCurrent().User?.Value;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private bool IsOwnedByCurrentUser(int processId)
+    {
+        // Fail closed if the current identity or target process owner cannot be verified.
+        if (string.IsNullOrWhiteSpace(_currentUserSid) || processId <= 0)
+            return false;
+
+        IntPtr processHandle = IntPtr.Zero;
+        IntPtr tokenHandle = IntPtr.Zero;
+        try
+        {
+            processHandle = NativeMethods.OpenProcess(
+                NativeMethods.PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+            if (processHandle == IntPtr.Zero ||
+                !NativeMethods.OpenProcessToken(processHandle, NativeMethods.TOKEN_QUERY, out tokenHandle) ||
+                tokenHandle == IntPtr.Zero)
+                return false;
+
+            using var identity = new WindowsIdentity(tokenHandle);
+            string? ownerSid = identity.User?.Value;
+            return !string.IsNullOrWhiteSpace(ownerSid) &&
+                   ownerSid.Equals(_currentUserSid, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            if (tokenHandle != IntPtr.Zero)
+                NativeMethods.CloseHandle(tokenHandle);
+            if (processHandle != IntPtr.Zero)
+                NativeMethods.CloseHandle(processHandle);
+        }
     }
 
     private static int GetCurrentSessionId()
