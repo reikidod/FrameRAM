@@ -15,11 +15,15 @@ public sealed class SettingsService
     public string DataDirectory { get; }
     public string SettingsPath { get; }
     public string GamesCachePath { get; }
+    public string SettingsBackupPath { get; }
 
-    public SettingsService()
+    public SettingsService(string? dataDirectory = null)
     {
-        DataDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
+        DataDirectory = string.IsNullOrWhiteSpace(dataDirectory)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune")
+            : Path.GetFullPath(dataDirectory);
         SettingsPath = Path.Combine(DataDirectory, "settings.json");
+        SettingsBackupPath = SettingsPath + ".bak";
         GamesCachePath = Path.Combine(DataDirectory, "games-cache.json");
     }
 
@@ -52,33 +56,76 @@ public sealed class SettingsService
             }
         }
 
+        // If the current file is damaged, attempt the last known-good copy before defaults.
+        try
+        {
+            if (File.Exists(SettingsBackupPath))
+            {
+                var backupJson = File.ReadAllText(SettingsBackupPath, Encoding.UTF8);
+                var backupSettings = JsonSerializer.Deserialize<AppSettings>(backupJson, JsonOptions);
+                if (backupSettings != null)
+                {
+                    backupSettings.Normalize();
+                    return backupSettings;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            LogPersistenceError("Load backup", ex);
+        }
+
         return new AppSettings();
     }
 
-    public void Save(AppSettings settings)
+    /// <summary>Returns false when settings could not be persisted; the previous file is retained as a backup.</summary>
+    public bool Save(AppSettings settings)
     {
         string? temp = null;
+        string? backupTemp = null;
         try
         {
             settings.Normalize();
             Directory.CreateDirectory(DataDirectory);
             var json = JsonSerializer.Serialize(settings, JsonOptions);
-            temp = SettingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            string suffix = Guid.NewGuid().ToString("N");
+            temp = SettingsPath + "." + suffix + ".tmp";
             File.WriteAllText(temp, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
+            if (File.Exists(SettingsPath))
+            {
+                backupTemp = SettingsBackupPath + "." + suffix + ".tmp";
+                File.Copy(SettingsPath, backupTemp, overwrite: false);
+                File.Move(backupTemp, SettingsBackupPath, overwrite: true);
+                backupTemp = null;
+            }
+
             File.Move(temp, SettingsPath, overwrite: true);
+            temp = null;
+            return true;
         }
         catch (Exception ex)
         {
             LogPersistenceError("Save", ex);
-            try
-            {
-                if (!string.IsNullOrWhiteSpace(temp) && File.Exists(temp))
-                    File.Delete(temp);
-            }
-            catch (Exception cleanupError)
-            {
-                LogPersistenceError("Cleanup temporary settings", cleanupError);
-            }
+            return false;
+        }
+        finally
+        {
+            TryDeleteTemporaryFile(temp);
+            TryDeleteTemporaryFile(backupTemp);
+        }
+    }
+
+    private void TryDeleteTemporaryFile(string? path)
+    {
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+                File.Delete(path);
+        }
+        catch (Exception ex)
+        {
+            LogPersistenceError("Cleanup temporary settings", ex);
         }
     }
 
