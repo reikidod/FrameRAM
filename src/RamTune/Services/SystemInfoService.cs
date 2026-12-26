@@ -27,9 +27,28 @@ public static class SystemInfoService
 
     public static RequiredPrivilegeStatus EnableRequiredPrivileges()
     {
-        return new RequiredPrivilegeStatus(
+        var status = new RequiredPrivilegeStatus(
             TryEnablePrivilege("SeDebugPrivilege"),
             TryEnablePrivilege("SeProfileSingleProcessPrivilege"));
+
+        if (!status.AllEnabled)
+        {
+            try
+            {
+                string logDirectory = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
+                Directory.CreateDirectory(logDirectory);
+                File.AppendAllText(Path.Combine(logDirectory, "privileges.log"),
+                    $"[{DateTimeOffset.Now:O}] SeDebugPrivilege enabled={status.DebugPrivilege.Enabled} error={status.DebugPrivilege.Win32Error}; " +
+                    $"SeProfileSingleProcessPrivilege enabled={status.ProfileSingleProcessPrivilege.Enabled} error={status.ProfileSingleProcessPrivilege.Win32Error}{Environment.NewLine}");
+            }
+            catch
+            {
+                // Отсутствие диагностического лога не должно мешать запуску приложения.
+            }
+        }
+
+        return status;
     }
 
     private static PrivilegeResult TryEnablePrivilege(string name)
