@@ -14,18 +14,6 @@ public static class ProcessClassifier
     private const long MinHeuristicGameWorkingSet = 64L * 1024 * 1024;
     public const long MinSingleTrimBytes = 24L * 1024 * 1024;
 
-    private static readonly HashSet<string> CriticalNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "system", "idle", "registry", "memory compression", "secure system",
-        "smss", "csrss", "wininit", "services", "lsass", "winlogon", "fontdrvhost", "dwm",
-        "svchost", "sihost", "taskhostw", "ctfmon", "explorer", "spoolsv", "audiodg", "conhost",
-        "dllhost", "msmpeng", "nissrv", "securityhealthservice", "securityhealthsystray",
-        "searchindexer", "searchhost", "searchapp", "startmenuexperiencehost", "shellexperiencehost",
-        "textinputhost", "applicationframehost", "runtimebroker", "smartscreen", "widgets",
-        "widgetservice", "lockapp", "wudfhost", "msiexec", "taskmgr", "logonui",
-        "wlanext", "daserver", "wscbroker", "securityhealthagent", "mpdefendercoreservice"
-    };
-
     private static readonly string[] GamePathMarkers =
     {
         @"\steamapps\common\",
@@ -162,7 +150,7 @@ public static class ProcessClassifier
             bool self = p.Pid == selfPid;
             bool isRamTune = self || norm.Equals("frameram", StringComparison.OrdinalIgnoreCase) || norm.Equals("ramtune", StringComparison.OrdinalIgnoreCase);
             bool ancestor = ancestors.Contains(p.Pid);
-            bool critical = CriticalNames.Contains(norm);
+            bool critical = ProcessSafetyPolicy.IsCriticalProcessName(norm);
             bool unknownPath = string.IsNullOrWhiteSpace(p.Path);
             bool windowsPath = IsUnderWindowsDirectory(p.Path);
 
