@@ -1,0 +1,16 @@
+[package]
+name = "frameram-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pure, testable policy core for FrameRAM"
+
+[lib]
+name = "frameram_core"
+crate-type = ["rlib", "cdylib"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
