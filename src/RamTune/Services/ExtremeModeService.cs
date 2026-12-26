@@ -488,6 +488,16 @@ public sealed class ExtremeModeService
                    imagePath is not null &&
                    imagePath.Equals(app.ExecutablePath, StringComparison.OrdinalIgnoreCase);
         }
+        catch (ArgumentException)
+        {
+            // GetProcessById: the original PID no longer exists.
+            return false;
+        }
+        catch (InvalidOperationException)
+        {
+            // The process exited while its state was being inspected.
+            return false;
+        }
         catch
         {
             // Unknown identity is not proof that the original process exited. Keep the journal
