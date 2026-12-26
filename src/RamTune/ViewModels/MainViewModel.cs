@@ -142,12 +142,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CheckUpdatesCommand.ErrorOccurred += HandleCommandError;
 
         AddLog(new LogEntry { Kind = LogKind.Success, Message = "FrameRAM запущен. Автоматическая оптимизация памяти готова." });
-        bool debugPrivilegeEnabled = ProcessPrivilegeService.TryEnableDebugPrivilege(out string privilegeStatus);
-        AddLog(new LogEntry
-        {
-            Kind = debugPrivilegeEnabled ? LogKind.Success : LogKind.Info,
-            Message = privilegeStatus
-        });
+
     }
 
     // ------------------------------------------------------------------ events
@@ -1332,12 +1327,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         string exe = row.ExeName;
         string[] protectedNames =
         {
-            "NisSrv.exe", "MpDefenderCoreService.exe",
+            "MsMpEng.exe", "NisSrv.exe", "MpDefenderCoreService.exe",
             "SecurityHealthService.exe", "System", "Registry", "smss.exe",
             "csrss.exe", "wininit.exe", "services.exe", "lsass.exe",
             "winlogon.exe", "svchost.exe"
         };
-        if ((!row.IsDefenderProcess && protectedNames.Contains(exe, StringComparer.OrdinalIgnoreCase)) || row.Pid <= 4)
+        if (protectedNames.Contains(exe, StringComparer.OrdinalIgnoreCase) || row.Pid <= 4)
         {
             RaiseToast("Этот системный процесс защищён от завершения.", false);
             return;
