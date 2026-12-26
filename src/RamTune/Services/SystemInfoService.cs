@@ -16,33 +16,52 @@ public static class SystemInfoService
     private static readonly Dictionary<int, (long StartTimeTicks, string? Path)> ProcessPathCache = new();
     private static DateTime _lastProcessPathCachePruneUtc = DateTime.MinValue;
 
-    public static void EnableRequiredPrivileges()
+    public readonly record struct PrivilegeResult(bool Enabled, int Win32Error);
+
+    public readonly record struct RequiredPrivilegeStatus(
+        PrivilegeResult DebugPrivilege,
+        PrivilegeResult ProfileSingleProcessPrivilege)
     {
-        TryEnablePrivilege("SeDebugPrivilege");
-        TryEnablePrivilege("SeProfileSingleProcessPrivilege");
+        public bool AllEnabled => DebugPrivilege.Enabled && ProfileSingleProcessPrivilege.Enabled;
     }
 
-    private static void TryEnablePrivilege(string name)
+    public static RequiredPrivilegeStatus EnableRequiredPrivileges()
+    {
+        return new RequiredPrivilegeStatus(
+            TryEnablePrivilege("SeDebugPrivilege"),
+            TryEnablePrivilege("SeProfileSingleProcessPrivilege"));
+    }
+
+    private static PrivilegeResult TryEnablePrivilege(string name)
     {
         IntPtr token = IntPtr.Zero;
         try
         {
             if (!NativeMethods.OpenProcessToken(Process.GetCurrentProcess().Handle,
                     NativeMethods.TOKEN_ADJUST_PRIVILEGES | NativeMethods.TOKEN_QUERY, out token))
-                return;
+                return new PrivilegeResult(false, Marshal.GetLastWin32Error());
+
             if (!NativeMethods.LookupPrivilegeValue(null, name, out var luid))
-                return;
+                return new PrivilegeResult(false, Marshal.GetLastWin32Error());
+
             var tp = new NativeMethods.TOKEN_PRIVILEGES
             {
                 PrivilegeCount = 1,
                 Luid = luid,
                 Attributes = NativeMethods.SE_PRIVILEGE_ENABLED
             };
-            NativeMethods.AdjustTokenPrivileges(token, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
+
+            if (!NativeMethods.AdjustTokenPrivileges(token, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero))
+                return new PrivilegeResult(false, Marshal.GetLastWin32Error());
+
+            // AdjustTokenPrivileges может вернуть TRUE, даже если токен не содержит привилегию.
+            int error = Marshal.GetLastWin32Error();
+            const int ErrorNotAllAssigned = 1300;
+            return new PrivilegeResult(error != ErrorNotAllAssigned, error);
         }
         catch
         {
-            // Привилегия недоступна — работаем с тем, что есть.
+            return new PrivilegeResult(false, Marshal.GetLastWin32Error());
         }
         finally
         {
