@@ -124,7 +124,7 @@ public sealed class ProcessRowViewModel : ObservableObject
     }
     public bool CanToggleProtection => Category != ProcessCategory.System;
     public bool CanTrim { get => _canTrim; private set => SetProperty(ref _canTrim, value); }
-    public bool CanTerminate => Category != ProcessCategory.System && Pid > 4 && StartTimeUtcTicks > 0;
+    public bool CanTerminate => ProcessSafetyPolicy.CanTerminate(Category, Pid, ExeName, PathDisplay, StartTimeUtcTicks);
     public string TerminationTooltip => CanTerminate
         ? "Завершить процесс. Несохранённые данные приложения могут быть потеряны."
         : Category == ProcessCategory.System
@@ -135,7 +135,16 @@ public sealed class ProcessRowViewModel : ObservableObject
     public Brush CategoryFg { get => _categoryFg; private set => SetProperty(ref _categoryFg, value); }
     public string ActionLabel { get => _actionLabel; private set => SetProperty(ref _actionLabel, value); }
     public string TooltipText { get => _tooltipText; private set => SetProperty(ref _tooltipText, value); }
-    public string PathDisplay { get => _pathDisplay; private set => SetProperty(ref _pathDisplay, value); }
+    public string PathDisplay
+    {
+        get => _pathDisplay;
+        private set
+        {
+            if (!SetProperty(ref _pathDisplay, value)) return;
+            OnPropertyChanged(nameof(CanTerminate));
+            OnPropertyChanged(nameof(TerminationTooltip));
+        }
+    }
 
     public void Update(ProcessInfo info, long maxWorkingSetBytes)
     {
