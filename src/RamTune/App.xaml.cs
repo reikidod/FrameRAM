@@ -409,41 +409,86 @@ public partial class App : Application
 
     private async Task RunUpdateHostAsync(string[] args)
     {
-        string? source = args.Length > 1 ? args[1] : null;
-        string? target = args.Length > 2 ? args[2] : null;
-        string? expectedHash = args.Length > 4 ? args[4] : null;
-        int parentPid = args.Length > 3 && int.TryParse(args[3], out var parsedPid) ? parsedPid : -1;
-        string helperPath = Environment.ProcessPath ?? string.Empty;
+        string? safeSource = null;
+        string? safeTarget = null;
         string? backup = null;
         System.Diagnostics.Process? updatedProcess = null;
 
         try
         {
-            if (string.IsNullOrWhiteSpace(source) || string.IsNullOrWhiteSpace(target) ||
-                string.IsNullOrWhiteSpace(expectedHash) || !System.Text.RegularExpressions.Regex.IsMatch(expectedHash, "^[0-9a-fA-F]{64}$") ||
-                !File.Exists(source) || !File.Exists(target))
+            string? sourceArgument = args.Length > 1 ? args[1] : null;
+            string? targetArgument = args.Length > 2 ? args[2] : null;
+            string? expectedHash = args.Length > 4 ? args[4] : null;
+            int parentPid = args.Length > 3 && int.TryParse(args[3], out var parsedPid) ? parsedPid : -1;
+            string? helperArgument = Environment.ProcessPath;
+
+            // Проверяем все пути до любых операций чтения, замены, запуска или удаления файлов.
+            if (string.IsNullOrWhiteSpace(sourceArgument) ||
+                string.IsNullOrWhiteSpace(targetArgument) ||
+                string.IsNullOrWhiteSpace(helperArgument) ||
+                string.IsNullOrWhiteSpace(expectedHash) ||
+                !System.Text.RegularExpressions.Regex.IsMatch(expectedHash, "^[0-9a-fA-F]{64}$") ||
+                !Path.IsPathFullyQualified(sourceArgument) ||
+                !Path.IsPathFullyQualified(targetArgument) ||
+                !Path.IsPathFullyQualified(helperArgument) ||
+                parentPid <= 0 ||
+                parentPid == Environment.ProcessId)
                 return;
 
-            if (parentPid > 0 && parentPid != Environment.ProcessId)
+            string sourcePath = Path.GetFullPath(sourceArgument);
+            string targetPath = Path.GetFullPath(targetArgument);
+            string helperPath = Path.GetFullPath(helperArgument);
+            string appDirectory = Path.GetDirectoryName(targetPath) ?? string.Empty;
+            string sourceDirectory = Path.GetDirectoryName(sourcePath) ?? string.Empty;
+            string helperDirectory = Path.GetDirectoryName(helperPath) ?? string.Empty;
+            string tempDirectory = Path.GetFullPath(Path.GetTempPath());
+
+            bool validTarget = string.Equals(Path.GetFileName(targetPath), "FrameRAM.exe", StringComparison.OrdinalIgnoreCase);
+            bool validSource = System.Text.RegularExpressions.Regex.IsMatch(
+                Path.GetFileName(sourcePath), @"^\.FrameRAM-[0-9a-fA-F]{32}\.update$",
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+            bool validHelper = System.Text.RegularExpressions.Regex.IsMatch(
+                Path.GetFileName(helperPath), @"^FrameRAM-UpdateHost-[0-9a-fA-F]{32}\.exe$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+            if (!validTarget || !validSource || !validHelper ||
+                !string.Equals(sourceDirectory, appDirectory, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(helperDirectory, tempDirectory, StringComparison.OrdinalIgnoreCase) ||
+                !File.Exists(sourcePath) || !File.Exists(targetPath) || !File.Exists(helperPath))
+                return;
+
+            // Не принимаем reparse points для файлов, которые будут прочитаны или заменены.
+            if ((File.GetAttributes(sourcePath) & FileAttributes.ReparsePoint) != 0 ||
+                (File.GetAttributes(targetPath) & FileAttributes.ReparsePoint) != 0 ||
+                (File.GetAttributes(helperPath) & FileAttributes.ReparsePoint) != 0)
+                return;
+
+            safeSource = sourcePath;
+            safeTarget = targetPath;
+
+            // PID сам по себе недостаточен: убеждаемся, что это исходный FrameRAM из целевой папки.
+            try
             {
-                try
-                {
-                    using var parent = System.Diagnostics.Process.GetProcessById(parentPid);
-                    using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
-                    await parent.WaitForExitAsync(timeout.Token);
-                }
-                catch (ArgumentException)
-                {
-                    // Основной процесс уже завершился.
-                }
-                catch (OperationCanceledException)
-                {
-                    // Не заменяем файл, пока основной процесс ещё работает.
+                using var parent = System.Diagnostics.Process.GetProcessById(parentPid);
+                string? parentPath = parent.MainModule?.FileName;
+                if (string.IsNullOrWhiteSpace(parentPath) ||
+                    !string.Equals(Path.GetFullPath(parentPath), safeTarget, StringComparison.OrdinalIgnoreCase))
                     return;
-                }
+
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+                await parent.WaitForExitAsync(timeout.Token);
+            }
+            catch (ArgumentException)
+            {
+                // Основной процесс уже завершился до запуска helper.
+            }
+            catch (OperationCanceledException)
+            {
+                // Не заменяем файл, пока исходный процесс ещё работает.
+                return;
             }
 
-            await using (var stream = File.OpenRead(source))
+            await using (var stream = File.OpenRead(safeSource))
             {
                 var actualHash = await System.Security.Cryptography.SHA256.HashDataAsync(stream);
                 var expectedBytes = Convert.FromHexString(expectedHash);
@@ -451,17 +496,16 @@ public partial class App : Application
                     return;
             }
 
-            var fullTarget = Path.GetFullPath(target);
-            backup = fullTarget + ".frameram-backup";
+            backup = safeTarget + ".frameram-backup";
             if (File.Exists(backup)) File.Delete(backup);
-            File.Replace(source, fullTarget, backup, ignoreMetadataErrors: true);
+            File.Replace(safeSource, safeTarget, backup, ignoreMetadataErrors: true);
 
             try
             {
                 var start = new System.Diagnostics.ProcessStartInfo
                 {
-                    FileName = fullTarget,
-                    WorkingDirectory = Path.GetDirectoryName(fullTarget) ?? Environment.CurrentDirectory,
+                    FileName = safeTarget,
+                    WorkingDirectory = Path.GetDirectoryName(safeTarget) ?? Environment.CurrentDirectory,
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
@@ -474,8 +518,6 @@ public partial class App : Application
                 if (updatedProcess is null)
                     throw new InvalidOperationException("Windows не запустила обновлённое приложение.");
 
-                // Не удаляем резервную копию только потому, что CreateProcess вернул PID.
-                // Ждём, пока WPF создаст главное окно, либо пока процесс завершится с ошибкой.
                 var startupDeadline = DateTime.UtcNow.AddSeconds(30);
                 bool mainWindowReady = false;
                 while (DateTime.UtcNow < startupDeadline)
@@ -508,7 +550,7 @@ public partial class App : Application
                 catch { }
 
                 if (File.Exists(backup))
-                    File.Move(backup, fullTarget, overwrite: true);
+                    File.Move(backup, safeTarget, overwrite: true);
                 throw;
             }
         }
@@ -523,12 +565,14 @@ public partial class App : Application
             }
             catch { }
 
+            // Перезапускаем только уже проверенный путь целевого приложения.
             try
             {
-                if (!string.IsNullOrWhiteSpace(target) && File.Exists(target))
+                if (!string.IsNullOrWhiteSpace(safeTarget) && File.Exists(safeTarget))
                     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
                     {
-                        FileName = Path.GetFullPath(target),
+                        FileName = safeTarget,
+                        WorkingDirectory = Path.GetDirectoryName(safeTarget) ?? Environment.CurrentDirectory,
                         UseShellExecute = false,
                         CreateNoWindow = true,
                         WindowStyle = System.Diagnostics.ProcessWindowStyle.Hidden
@@ -539,7 +583,8 @@ public partial class App : Application
         finally
         {
             updatedProcess?.Dispose();
-            try { if (!string.IsNullOrWhiteSpace(source) && File.Exists(source)) File.Delete(source); } catch { }
+            // Удаляем только staging-файл, прошедший проверку расположения и имени.
+            try { if (!string.IsNullOrWhiteSpace(safeSource) && File.Exists(safeSource)) File.Delete(safeSource); } catch { }
             Shutdown();
         }
     }
@@ -551,23 +596,61 @@ public partial class App : Application
             if (!args[i].Equals("--cleanup-update-host", StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            string hostPath = args[i + 1];
-            if (!int.TryParse(args[i + 2], out int hostPid))
+            string hostArgument = args[i + 1];
+            if (!Path.IsPathFullyQualified(hostArgument) ||
+                !int.TryParse(args[i + 2], out int hostPid) ||
+                hostPid <= 0 ||
+                hostPid == Environment.ProcessId)
                 return;
+
+            string hostPath;
+            try
+            {
+                hostPath = Path.GetFullPath(hostArgument);
+                string tempDirectory = Path.GetFullPath(Path.GetTempPath());
+                string hostDirectory = Path.GetDirectoryName(hostPath) ?? string.Empty;
+                if (!string.Equals(hostDirectory, tempDirectory, StringComparison.OrdinalIgnoreCase) ||
+                    !System.Text.RegularExpressions.Regex.IsMatch(
+                        Path.GetFileName(hostPath), @"^FrameRAM-UpdateHost-[0-9a-fA-F]{32}\.exe$",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant))
+                    return;
+            }
+            catch
+            {
+                return;
+            }
 
             _ = Task.Run(async () =>
             {
                 try
                 {
                     using var host = System.Diagnostics.Process.GetProcessById(hostPid);
-                    await host.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+                    string? actualHostPath = host.MainModule?.FileName;
+                    if (string.IsNullOrWhiteSpace(actualHostPath) ||
+                        !string.Equals(Path.GetFullPath(actualHostPath), hostPath, StringComparison.OrdinalIgnoreCase))
+                        return;
+
+                    await host.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(90));
                 }
-                catch { }
+                catch (ArgumentException)
+                {
+                    // Helper уже завершился.
+                }
+                catch
+                {
+                    // При невозможности подтвердить завершение файл не удаляем.
+                    return;
+                }
 
                 await Task.Delay(500);
-                try { if (File.Exists(hostPath)) File.Delete(hostPath); } catch { }
+                try
+                {
+                    if (File.Exists(hostPath) &&
+                        (File.GetAttributes(hostPath) & FileAttributes.ReparsePoint) == 0)
+                        File.Delete(hostPath);
+                }
+                catch { }
             });
             return;
         }
     }
-}
