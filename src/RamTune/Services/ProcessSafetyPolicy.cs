@@ -8,6 +8,8 @@ namespace RamTune.Services;
 /// </summary>
 public static class ProcessSafetyPolicy
 {
+    public const long MinSingleTrimBytes = 24L * 1024 * 1024;
+
     private static readonly HashSet<string> CriticalProcessNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "system", "idle", "registry", "memory compression", "secure system",
@@ -50,17 +52,14 @@ public static class ProcessSafetyPolicy
                (CriticalProcessNames.Contains(normalized) || AdditionalTerminationProtectedNames.Contains(normalized));
     }
 
-    public static bool CanTerminate(
-        ProcessCategory category,
+    public static bool HasVerifiedIdentity(
         int pid,
         string? executableName,
         string? imagePath,
         long startTimeUtcTicks)
     {
-        if (category == ProcessCategory.System || pid <= 4 || startTimeUtcTicks <= 0)
-            return false;
-
-        if (IsTerminationProtectedName(executableName) ||
+        if (pid <= 4 || startTimeUtcTicks <= 0 ||
+            string.IsNullOrWhiteSpace(executableName) ||
             string.IsNullOrWhiteSpace(imagePath) ||
             !Path.IsPathFullyQualified(imagePath))
             return false;
@@ -71,5 +70,33 @@ public static class ProcessSafetyPolicy
                    NormalizeProcessName(pathName),
                    NormalizeProcessName(executableName),
                    StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static bool CanTrim(
+        ProcessCategory category,
+        int pid,
+        string? executableName,
+        string? imagePath,
+        long startTimeUtcTicks,
+        bool isExcluded,
+        long workingSetBytes)
+    {
+        return category == ProcessCategory.Background &&
+               !isExcluded &&
+               workingSetBytes >= MinSingleTrimBytes &&
+               !IsTerminationProtectedName(executableName) &&
+               HasVerifiedIdentity(pid, executableName, imagePath, startTimeUtcTicks);
+    }
+
+    public static bool CanTerminate(
+        ProcessCategory category,
+        int pid,
+        string? executableName,
+        string? imagePath,
+        long startTimeUtcTicks)
+    {
+        return category != ProcessCategory.System &&
+               !IsTerminationProtectedName(executableName) &&
+               HasVerifiedIdentity(pid, executableName, imagePath, startTimeUtcTicks);
     }
 }
