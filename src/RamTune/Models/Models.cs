@@ -107,6 +107,8 @@ public sealed class OptimizationResult
     public int ProcessesTrimmed { get; init; }
     public long WorkingSetFreedBytes { get; init; }
     public long AvailableDeltaBytes { get; init; }
+    /// <summary>Изменение системного commit charge: положительное значение означает рост нагрузки.</summary>
+    public long CommitDeltaBytes { get; init; }
     public bool StandbyPurgeAttempted { get; init; }
     public bool StandbyPurged { get; init; }
     public int StandbyPurgeStatus { get; init; }
