@@ -12,8 +12,6 @@ public sealed class GameCandidate
 public static class ProcessClassifier
 {
     private const long MinHeuristicGameWorkingSet = 64L * 1024 * 1024;
-    public const long MinSingleTrimBytes = 24L * 1024 * 1024;
-
     private static readonly string[] GamePathMarkers =
     {
         @"\steamapps\common\",
@@ -191,15 +189,21 @@ public static class ProcessClassifier
                         reason = "В списке исключений";
                         canTrim = false;
                     }
-                    else if (p.WorkingSetBytes < MinSingleTrimBytes)
+                    else if (p.WorkingSetBytes < ProcessSafetyPolicy.MinSingleTrimBytes)
                     {
                         reason = "Почти не занимает память";
+                        canTrim = false;
+                    }
+                    else if (!ProcessSafetyPolicy.CanTrim(
+                        category, p.Pid, p.ExeName, p.Path, p.StartTimeUtcTicks, isExcluded, p.WorkingSetBytes))
+                    {
+                        reason = "Не удалось безопасно проверить идентичность процесса";
                         canTrim = false;
                     }
                     else
                     {
                         // Не открываем каждый процесс с правами SET_QUOTA на каждом цикле.
-                        // Доступ проверяется непосредственно перед реальной операцией TrimProcess.
+                        // Идентичность будет повторно проверена на открытом native handle непосредственно перед TrimProcess.
                         reason = string.Empty;
                         canTrim = true;
                     }
