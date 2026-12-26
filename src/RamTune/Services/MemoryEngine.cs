@@ -26,7 +26,7 @@ public sealed class MemoryEngine
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Dictionary<string, string> _friendlyNameCache = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<int, (string Exe, DateTime AtUtc, long WorkingSetBytes)> _lastTrimByPid = new();
+    private readonly Dictionary<int, (string Exe, long StartTimeUtcTicks, DateTime AtUtc, long WorkingSetBytes)> _lastTrimByPid = new();
     private EngineOptions? _cachedMapOptions;
     private Dictionary<string, GameDefinition>? _cachedExecutableMap;
 
@@ -326,7 +326,7 @@ public sealed class MemoryEngine
             else
             {
                 var outcome = SystemInfoService.TrimProcess(info.Pid, info.ExeName, info.Path, info.StartTimeUtcTicks);
-                if (outcome.Success) RememberTrim(info.Pid, info.ExeName, DateTime.UtcNow, info.WorkingSetBytes);
+                if (outcome.Success) RememberTrim(info.Pid, info.ExeName, info.StartTimeUtcTicks, DateTime.UtcNow, info.WorkingSetBytes);
                 if (outcome.Success && outcome.FreedBytes > 0)
                 {
                     trimmed = 1;
@@ -506,6 +506,7 @@ public sealed class MemoryEngine
                 break;
 
             if (autoTrigger && _lastTrimByPid.TryGetValue(p.Pid, out var last) &&
+                last.StartTimeUtcTicks == p.StartTimeUtcTicks &&
                 last.Exe.Equals(p.ExeName, StringComparison.OrdinalIgnoreCase))
             {
                 double secondsSince = (nowUtc - last.AtUtc).TotalSeconds;
@@ -525,7 +526,7 @@ public sealed class MemoryEngine
             trimmed++;
             freed += outcome.FreedBytes;
             long afterWs = Math.Max(0, beforeWs - outcome.FreedBytes);
-            RememberTrim(p.Pid, p.ExeName, nowUtc, afterWs);
+            RememberTrim(p.Pid, p.ExeName, p.StartTimeUtcTicks, nowUtc, afterWs);
 
             if (autoTrigger || automaticGameBoost)
                 currentAvailableBytes = SystemInfoService.GetMemorySnapshot().AvailableBytes;
@@ -583,9 +584,9 @@ public sealed class MemoryEngine
         };
     }
 
-    private void RememberTrim(int pid, string exeName, DateTime utc, long workingSetBytes)
+    private void RememberTrim(int pid, string exeName, long startTimeUtcTicks, DateTime utc, long workingSetBytes)
     {
-        _lastTrimByPid[pid] = (exeName, utc, workingSetBytes);
+        _lastTrimByPid[pid] = (exeName, startTimeUtcTicks, utc, workingSetBytes);
         if (_lastTrimByPid.Count <= 1024) return;
         foreach (var key in _lastTrimByPid.Where(kv => (utc - kv.Value.AtUtc).TotalMinutes > 10).Select(kv => kv.Key).ToList())
             _lastTrimByPid.Remove(key);
