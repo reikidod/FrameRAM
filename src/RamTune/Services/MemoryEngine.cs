@@ -231,6 +231,7 @@ public sealed class MemoryEngine
                     ProcessesTrimmed = rust.trimmed,
                     WorkingSetFreedBytes = (long)rust.freedBytes,
                     AvailableDeltaBytes = after.AvailableBytes - memory.AvailableBytes,
+                    CommitDeltaBytes = after.CommitUsedBytes - memory.CommitUsedBytes,
                     StandbyPurgeAttempted = opt.PurgeStandby,
                     StandbyPurged = rust.standbyPurged,
                     StandbyScope = rust.standbyPurged ? StandbyPurgeScope.Full : StandbyPurgeScope.None,
@@ -353,6 +354,7 @@ public sealed class MemoryEngine
             ProcessesTrimmed = trimmed,
             WorkingSetFreedBytes = freed,
             AvailableDeltaBytes = after.AvailableBytes - memory.AvailableBytes,
+            CommitDeltaBytes = after.CommitUsedBytes - memory.CommitUsedBytes,
             StandbyPurgeAttempted = false,
             StandbyPurged = false,
             Time = DateTime.Now
@@ -576,6 +578,7 @@ public sealed class MemoryEngine
             ProcessesTrimmed = trimmed,
             WorkingSetFreedBytes = freed,
             AvailableDeltaBytes = after.AvailableBytes - before.AvailableBytes,
+            CommitDeltaBytes = after.CommitUsedBytes - before.CommitUsedBytes,
             StandbyPurgeAttempted = purgeAttempted,
             StandbyPurged = purged,
             StandbyPurgeStatus = purgeStatus,
@@ -605,6 +608,9 @@ public sealed class MemoryEngine
         string delta = result.AvailableDeltaBytes == 0
             ? string.Empty
             : $" (доступно {(result.AvailableDeltaBytes > 0 ? "+" : "")}{ByteFormatter.Format(result.AvailableDeltaBytes)})";
+        string commitDelta = result.CommitDeltaBytes == 0
+            ? string.Empty
+            : $"; commit {(result.CommitDeltaBytes > 0 ? "+" : "−")}{ByteFormatter.Format(Math.Abs(result.CommitDeltaBytes))}";
 
         if (result.ProcessesTrimmed > 0 || result.StandbyPurged)
         {
@@ -613,8 +619,8 @@ public sealed class MemoryEngine
                 Time = result.Time,
                 Kind = result.Trigger == OptimizationTrigger.Autopilot ? LogKind.Auto : LogKind.Success,
                 Message = result.ProcessesTrimmed > 0
-                    ? $"{label}: разгружено {processes}, рабочие наборы −{ByteFormatter.Format(result.WorkingSetFreedBytes)}{cacheSuffix}{delta}"
-                    : $"{label}: очищен системный кэш{delta}"
+                    ? $"{label}: разгружено {processes}, рабочие наборы −{ByteFormatter.Format(result.WorkingSetFreedBytes)}{cacheSuffix}{delta}{commitDelta}"
+                    : $"{label}: очищен системный кэш{delta}{commitDelta}"
             });
         }
         else
@@ -623,7 +629,7 @@ public sealed class MemoryEngine
             {
                 Time = result.Time,
                 Kind = LogKind.Info,
-                Message = $"{label}: фоновые процессы уже в норме{cacheSuffix}{delta}"
+                Message = $"{label}: фоновые процессы уже в норме{cacheSuffix}{delta}{commitDelta}"
             });
         }
 
