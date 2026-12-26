@@ -1323,8 +1323,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         if (row == null || !row.CanTerminate || _actionBusy || _disposed) return;
 
+        // Сохраняем идентичность выбранного экземпляра до показа диалога:
+        // PID может быть переиспользован, пока пользователь подтверждает действие.
+        int targetPid = row.Pid;
+        string targetExe = row.ExeName;
+        string targetName = row.Name;
+        string targetPath = row.PathDisplay;
+        long expectedStartTime = row.StartTimeUtcTicks;
+
         // Fail closed: never attempt to terminate Windows security or core OS processes.
-        string exe = row.ExeName;
         string[] protectedNames =
         {
             "MsMpEng.exe", "NisSrv.exe", "MpDefenderCoreService.exe",
@@ -1332,20 +1339,28 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             "csrss.exe", "wininit.exe", "services.exe", "lsass.exe",
             "winlogon.exe", "svchost.exe"
         };
-        if (protectedNames.Contains(exe, StringComparer.OrdinalIgnoreCase) || row.Pid <= 4)
+        if (protectedNames.Contains(targetExe, StringComparer.OrdinalIgnoreCase) || targetPid <= 4 ||
+            expectedStartTime <= 0 || string.IsNullOrWhiteSpace(targetPath))
         {
-            RaiseToast("Этот системный процесс защищён от завершения.", false);
+            RaiseToast("Этот процесс нельзя безопасно проверить или завершить.", false);
             return;
         }
 
         var confirmation = await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
             System.Windows.MessageBox.Show(
-                $"Завершить процесс «{row.Name}» (PID {row.Pid})? Несохранённые данные могут быть потеряны.",
+                $"Завершить процесс «{targetName}» (PID {targetPid})? Несохранённые данные могут быть потеряны.",
                 "Подтверждение завершения",
                 System.Windows.MessageBoxButton.YesNo,
                 System.Windows.MessageBoxImage.Warning,
                 System.Windows.MessageBoxResult.No));
         if (confirmation != System.Windows.MessageBoxResult.Yes || _disposed) return;
+
+        // Если строка обновилась во время диалога, пользователь подтверждал уже другой экземпляр.
+        if (row.StartTimeUtcTicks != expectedStartTime)
+        {
+            RaiseToast("Экземпляр процесса изменился. Обновите список и повторите действие.", false);
+            return;
+        }
 
         _actionBusy = true;
         CommandManager.InvalidateRequerySuggested();
@@ -1353,20 +1368,37 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             await Task.Run(() =>
             {
-                using var process = Process.GetProcessById(row.Pid);
-                if (!string.Equals(process.ProcessName + ".exe", exe, StringComparison.OrdinalIgnoreCase))
+                using var process = Process.GetProcessById(targetPid);
+                if (!string.Equals(process.ProcessName + ".exe", targetExe, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidOperationException("PID уже принадлежит другому процессу. Обновите список.");
+
+                long actualStartTime = process.StartTime.ToUniversalTime().Ticks;
+                if (actualStartTime != expectedStartTime)
+                    throw new InvalidOperationException("PID был переиспользован другим экземпляром процесса. Действие отменено.");
+
+                string? actualPath = process.MainModule?.FileName;
+                if (string.IsNullOrWhiteSpace(actualPath) ||
+                    !string.Equals(Path.GetFullPath(actualPath), Path.GetFullPath(targetPath), StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Путь к процессу изменился или не может быть проверен. Действие отменено.");
+
                 process.Kill();
-                process.WaitForExit(3000);
+                if (!process.WaitForExit(3000))
+                    throw new TimeoutException("Windows не подтвердила завершение процесса за 3 секунды.");
             }, _cts.Token);
-            AddLog(new LogEntry { Kind = LogKind.Success, Message = $"Процесс «{row.Name}» завершён." });
-            RaiseToast($"Процесс «{row.Name}» завершён.", true);
+            AddLog(new LogEntry { Kind = LogKind.Success, Message = $"Процесс «{targetName}» завершён." });
+            RaiseToast($"Процесс «{targetName}» завершён.", true);
             _forceFullRefresh = true;
             await ForceRefreshAsync();
         }
         catch (ArgumentException)
         {
             RaiseToast("Процесс уже завершён.", false);
+        }
+        catch (TimeoutException ex)
+        {
+            RaiseToast(ex.Message, false);
+            _forceFullRefresh = true;
+            await ForceRefreshAsync();
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
