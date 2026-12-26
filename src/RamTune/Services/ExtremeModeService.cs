@@ -18,6 +18,7 @@ public sealed class ExtremeModeService
     private const int CloseWaitMilliseconds = 2500;
     private const int MaximumWindowsToClose = 48;
     private readonly string _journalPath;
+    private readonly int _currentSessionId;
     private readonly object _sync = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ExtremeModeSession? _session;
@@ -48,6 +49,7 @@ public sealed class ExtremeModeService
         var dataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RamTune");
         _journalPath = Path.Combine(dataDirectory, "extreme-session.json");
+        _currentSessionId = Process.GetCurrentProcess().SessionId;
         _session = LoadSession();
     }
 
@@ -64,6 +66,7 @@ public sealed class ExtremeModeService
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
+                        process.SessionId != _currentSessionId ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
                         continue;
@@ -171,6 +174,7 @@ public sealed class ExtremeModeService
                 try
                 {
                     if (process.Id == Environment.ProcessId ||
+                        process.SessionId != _currentSessionId ||
                         (protectedGameProcessId > 0 && process.Id == protectedGameProcessId) ||
                         process.MainWindowHandle == IntPtr.Zero ||
                         string.IsNullOrWhiteSpace(process.MainWindowTitle))
@@ -197,7 +201,8 @@ public sealed class ExtremeModeService
                         ProcessName = name,
                         ExecutablePath = imagePath,
                         OriginalProcessId = pid,
-                        OriginalStartTimeUtc = startedUtc
+                        OriginalStartTimeUtc = startedUtc,
+                        OriginalSessionId = process.SessionId
                     };
                     lock (_sync)
                     {
@@ -464,7 +469,8 @@ public sealed class ExtremeModeService
 
             DateTime startedUtc = process.StartTime.ToUniversalTime();
             string? imagePath = TryGetImagePath(process);
-            return startedUtc == app.OriginalStartTimeUtc &&
+            return process.SessionId == app.OriginalSessionId &&
+                   startedUtc == app.OriginalStartTimeUtc &&
                    imagePath is not null &&
                    imagePath.Equals(app.ExecutablePath, StringComparison.OrdinalIgnoreCase);
         }
@@ -482,6 +488,9 @@ public sealed class ExtremeModeService
             {
                 try
                 {
+                    if (process.SessionId != _currentSessionId)
+                        continue;
+
                     var currentPath = TryGetImagePath(process);
                     if (currentPath is not null &&
                         currentPath.Equals(imagePath, StringComparison.OrdinalIgnoreCase))
@@ -611,6 +620,7 @@ public sealed class ExtremeModeService
         public string ExecutablePath { get; set; } = string.Empty;
         public int OriginalProcessId { get; set; }
         public DateTime OriginalStartTimeUtc { get; set; }
+        public int OriginalSessionId { get; set; }
         public bool CloseRequested { get; set; }
     }
 }
