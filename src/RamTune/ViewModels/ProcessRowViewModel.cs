@@ -58,7 +58,7 @@ public sealed class ProcessRowViewModel : ObservableObject
         {
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher is null || dispatcher.HasShutdownStarted) return;
-            dispatcher.BeginInvoke(new Action(() =>
+            _ = dispatcher.BeginInvoke(new Action(() =>
             {
                 _icon = loaded;
                 OnPropertyChanged(nameof(Icon));
