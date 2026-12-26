@@ -38,16 +38,17 @@ public sealed class SettingsService
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            LogPersistenceError("Load", ex);
             try
             {
                 if (File.Exists(SettingsPath))
                     File.Copy(SettingsPath, SettingsPath + ".broken", overwrite: true);
             }
-            catch
+            catch (Exception backupError)
             {
-                // ignore
+                LogPersistenceError("Backup broken settings", backupError);
             }
         }
 
@@ -56,18 +57,43 @@ public sealed class SettingsService
 
     public void Save(AppSettings settings)
     {
+        string? temp = null;
         try
         {
             settings.Normalize();
             Directory.CreateDirectory(DataDirectory);
             var json = JsonSerializer.Serialize(settings, JsonOptions);
-            var temp = SettingsPath + ".tmp";
+            temp = SettingsPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllText(temp, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             File.Move(temp, SettingsPath, overwrite: true);
         }
+        catch (Exception ex)
+        {
+            LogPersistenceError("Save", ex);
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(temp) && File.Exists(temp))
+                    File.Delete(temp);
+            }
+            catch (Exception cleanupError)
+            {
+                LogPersistenceError("Cleanup temporary settings", cleanupError);
+            }
+        }
+    }
+
+    private void LogPersistenceError(string operation, Exception exception)
+    {
+        try
+        {
+            Directory.CreateDirectory(DataDirectory);
+            File.AppendAllText(
+                Path.Combine(DataDirectory, "settings.log"),
+                $"[{DateTimeOffset.Now:O}] {operation} failed: {exception}{Environment.NewLine}");
+        }
         catch
         {
-            // Настройки не должны ронять приложение из-за ошибки диска.
+            // Diagnostics must never prevent FrameRAM from starting or saving other settings.
         }
     }
 }
