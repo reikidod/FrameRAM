@@ -325,7 +325,7 @@ public sealed class MemoryEngine
             }
             else
             {
-                var outcome = SystemInfoService.TrimProcess(info.Pid, info.ExeName);
+                var outcome = SystemInfoService.TrimProcess(info.Pid, info.ExeName, info.Path, info.StartTimeUtcTicks);
                 if (outcome.Success) RememberTrim(info.Pid, info.ExeName, DateTime.UtcNow, info.WorkingSetBytes);
                 if (outcome.Success && outcome.FreedBytes > 0)
                 {
@@ -519,7 +519,7 @@ public sealed class MemoryEngine
             }
 
             long beforeWs = p.WorkingSetBytes;
-            var outcome = SystemInfoService.TrimProcess(p.Pid, p.ExeName);
+            var outcome = SystemInfoService.TrimProcess(p.Pid, p.ExeName, p.Path, p.StartTimeUtcTicks);
             if (!outcome.Success) continue;
 
             trimmed++;
