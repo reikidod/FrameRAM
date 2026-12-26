@@ -226,6 +226,7 @@ public static class ProcessClassifier
                 Path = p.Path,
                 WorkingSetBytes = p.WorkingSetBytes,
                 PrivateBytes = p.PrivateBytes,
+                StartTimeUtcTicks = p.StartTimeUtcTicks,
                 HasWindow = p.HasWindow,
                 Category = category,
                 CanTrim = canTrim,
