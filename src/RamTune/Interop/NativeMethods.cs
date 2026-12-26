@@ -66,6 +66,15 @@ internal static class NativeMethods
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool GetProcessTimes(
+        IntPtr hProcess,
+        out System.Runtime.InteropServices.ComTypes.FILETIME creationTime,
+        out System.Runtime.InteropServices.ComTypes.FILETIME exitTime,
+        out System.Runtime.InteropServices.ComTypes.FILETIME kernelTime,
+        out System.Runtime.InteropServices.ComTypes.FILETIME userTime);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
     internal static extern IntPtr OpenProcess(uint dwDesiredAccess, [MarshalAs(UnmanagedType.Bool)] bool bInheritHandle, int dwProcessId);
 
     [DllImport("kernel32.dll", SetLastError = true)]
